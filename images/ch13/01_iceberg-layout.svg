@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <text x="30" y="36" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">いまの版はどれか</text>
+  <rect x="30" y="50" width="250" height="60" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="155.0" y="75.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">version-hint.text</text>
+  <text x="155.0" y="97.4" font-size="14" text-anchor="middle" fill="#2b2b2b">中身は「2」だけ</text>
+  <text x="330" y="36" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">表の全体（列、分け方、版の一覧）</text>
+  <rect x="330" y="50" width="270" height="60" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="465.0" y="75.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">v1.metadata.json</text>
+  <text x="465.0" y="97.4" font-size="14" text-anchor="middle" fill="#2b2b2b">作ったときの表</text>
+  <rect x="660" y="50" width="310" height="60" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="815.0" y="75.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">v2.metadata.json</text>
+  <text x="815.0" y="97.4" font-size="14" text-anchor="middle" fill="#2b2b2b">10月14日を更新した後</text>
+  <path d="M280,95 L300,95 L300,128 L815,128 L815,114" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="30" y="190" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">版（スナップショット）</text>
+  <text x="30" y="214" font-size="14" text-anchor="start" fill="#2b2b2b">この版のマニフェストの一覧</text>
+  <rect x="330" y="160" width="270" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="465.0" y="187.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">snap-…（1 番目）</text>
+  <text x="465.0" y="209.6" font-size="14" text-anchor="middle" fill="#2b2b2b">.avro、マニフェストの一覧</text>
+  <rect x="660" y="160" width="310" height="66" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="815.0" y="187.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">snap-…（2 番目）</text>
+  <text x="815.0" y="209.6" font-size="14" text-anchor="middle" fill="#2b2b2b">.avro、マニフェストの一覧</text>
+  <path d="M465,110 L465,156" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M750,110 L620,135 L560,156" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <path d="M900,110 L900,156" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="30" y="300" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">マニフェスト</text>
+  <text x="30" y="324" font-size="14" text-anchor="start" fill="#2b2b2b">データのファイルの一覧と、</text>
+  <text x="30" y="344" font-size="14" text-anchor="start" fill="#2b2b2b">ファイルごとの最小値・最大値</text>
+  <rect x="330" y="280" width="270" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="465.0" y="307.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">…-m0.avro</text>
+  <text x="465.0" y="329.6" font-size="14" text-anchor="middle" fill="#2b2b2b">91 個のファイル</text>
+  <rect x="660" y="280" width="310" height="66" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="815.0" y="307.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">…-m0.avro、…-m1.avro</text>
+  <text x="815.0" y="329.6" font-size="14" text-anchor="middle" fill="#2b2b2b">残りの 90 個と外した 1 個、足した 1 個</text>
+  <path d="M465,226 L465,276" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M815,226 L815,276" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="30" y="440" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">データ</text>
+  <text x="30" y="464" font-size="14" text-anchor="start" fill="#2b2b2b">Parquet。書いた後は変えない</text>
+  <rect x="330" y="410" width="300" height="90" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="450.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">90 日分のファイル</text>
+  <text x="480.0" y="472.4" font-size="14" text-anchor="middle" fill="#2b2b2b">二つの版が、同じものを使う</text>
+  <rect x="330" y="530" width="300" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="562.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">10月14日（元のファイル）</text>
+  <text x="480.0" y="584.6" font-size="14" text-anchor="middle" fill="#2b2b2b">1 番目の版だけが使う</text>
+  <rect x="690" y="530" width="280" height="76" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="830.0" y="562.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">10月14日（新しいファイル）</text>
+  <text x="830.0" y="584.6" font-size="14" text-anchor="middle" fill="#2b2b2b">状態の列だけ違う</text>
+  <path d="M420,346 L420,406" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M340,346 L310,372 L310,568 L326,568" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M740,346 L740,440 L634,440" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <path d="M880,346 L880,526" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+</svg>

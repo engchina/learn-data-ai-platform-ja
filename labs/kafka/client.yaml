@@ -1,0 +1,33 @@
+# 第19章：送受信を試す Pod。cli は Kafka に付いてくるコマンド、py は Python
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: kafka-client}
+spec:
+  selector: {matchLabels: {app: kafka-client}}
+  template:
+    metadata: {labels: {app: kafka-client}}
+    spec:
+      containers:
+        - name: cli
+          image: quay.io/strimzi/kafka:1.4.0-kafka-4.4.0
+          command: [sleep, infinity]
+          env: [{name: KAFKA_HEAP_OPTS, value: -Xmx256m}]
+          resources: {requests: {cpu: 200m, memory: 512Mi}, limits: {memory: 1Gi}}
+          volumeMounts: &secrets
+            - {name: admin, mountPath: /users/admin}
+            - {name: clicks-writer, mountPath: /users/clicks-writer}
+            - {name: clicks-reader, mountPath: /users/clicks-reader}
+            - {name: orders-writer, mountPath: /users/orders-writer}
+            - {name: orders-reader, mountPath: /users/orders-reader}
+        - name: py
+          image: shiosai-kafka-client:2.16.2
+          command: [sleep, infinity]
+          resources: {requests: {cpu: 500m, memory: 256Mi}, limits: {memory: 1Gi}}
+          volumeMounts: *secrets
+      volumes:
+        - {name: admin, secret: {secretName: admin}}
+        - {name: clicks-writer, secret: {secretName: clicks-writer}}
+        - {name: clicks-reader, secret: {secretName: clicks-reader}}
+        # 第20章で作る。まだなくても、Pod は動く
+        - {name: orders-writer, secret: {secretName: orders-writer, optional: true}}
+        - {name: orders-reader, secret: {secretName: orders-reader, optional: true}}

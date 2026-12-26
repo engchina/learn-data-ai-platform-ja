@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <text x="480" y="30" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">元の表から作るもの</text>
+  <text x="850" y="30" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">ほかのデータセットから作るもの</text>
+  <rect x="350" y="50" width="260" height="58" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="480.0" y="73.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">daily_sales</text>
+  <text x="480.0" y="95.6" font-size="14" text-anchor="middle" fill="#2b2b2b">同じ計算 A</text>
+  <rect x="350" y="123" width="260" height="58" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="480.0" y="146.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">keiri_sales_by_day</text>
+  <text x="480.0" y="168.6" font-size="14" text-anchor="middle" fill="#2b2b2b">同じ計算 A</text>
+  <rect x="350" y="196" width="260" height="58" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="480.0" y="219.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">seller_daily_sales</text>
+  <text x="480.0" y="241.6" font-size="14" text-anchor="middle" fill="#2b2b2b">同じ計算 B</text>
+  <rect x="350" y="269" width="260" height="58" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="480.0" y="292.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">shop_revenue</text>
+  <text x="480.0" y="314.6" font-size="14" text-anchor="middle" fill="#2b2b2b">同じ計算 B</text>
+  <rect x="350" y="342" width="260" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="365.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">daily_item_sales</text>
+  <text x="480.0" y="387.6" font-size="14" text-anchor="middle" fill="#2b2b2b">B に含まれる</text>
+  <rect x="350" y="415" width="260" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="438.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">seller_monthly_sales</text>
+  <text x="480.0" y="460.6" font-size="14" text-anchor="middle" fill="#2b2b2b">B に含まれる</text>
+  <rect x="350" y="488" width="260" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="511.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">category_daily_sales</text>
+  <text x="480.0" y="533.6" font-size="14" text-anchor="middle" fill="#2b2b2b">条件と軸が同じ C</text>
+  <rect x="350" y="561" width="260" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="480.0" y="584.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">daily_gmv</text>
+  <text x="480.0" y="606.6" font-size="14" text-anchor="middle" fill="#2b2b2b">条件と軸が同じ C</text>
+  <rect x="20" y="230" width="180" height="70" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="110.0" y="260.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">orders</text>
+  <text x="110.0" y="283.1" font-size="14" text-anchor="middle" fill="#2b2b2b">元の表</text>
+  <rect x="20" y="540" width="180" height="60" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="110.0" y="565.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">listings</text>
+  <text x="110.0" y="588.1" font-size="14" text-anchor="middle" fill="#2b2b2b">元の表</text>
+  <rect x="765" y="60" width="180" height="60" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="855.0" y="85.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">sellers</text>
+  <text x="855.0" y="108.1" font-size="14" text-anchor="middle" fill="#2b2b2b">元の表</text>
+  <path d="M200,265 L270,265 L270,72 L346,72" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,145 L346,145" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,218 L346,218" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,291 L346,291" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,364 L346,364" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,437 L346,437" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,510 L346,510" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,265 L270,265 L270,583 L346,583" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,570 L300,570 L300,530 L346,530" fill="none" stroke="#8a7f7a" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M200,570 L300,570 L300,603 L346,603" fill="none" stroke="#8a7f7a" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="730" y="196" width="250" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="855.0" y="230.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">top_sellers</text>
+  <path d="M610,225 L726,225" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="730" y="488" width="250" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="855.0" y="522.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">category_monthly_sales</text>
+  <path d="M610,517 L726,517" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="730" y="561" width="250" height="58" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="855.0" y="595.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">finance_report</text>
+  <path d="M610,590 L726,590" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M855,120 L855,192" fill="none" stroke="#8a7f7a" stroke-width="2.2" marker-end="url(#k)"/>
+</svg>

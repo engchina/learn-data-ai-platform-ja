@@ -1,0 +1,9 @@
+name: top_sellers
+owner: 営業
+description: 出品者ごとの、全部の期間の商品の売上
+source: seller_daily_sales
+join: {sellers: seller_id}
+columns:
+  seller_id:  {key: seller_id}
+  name:       {key: name}
+  item_sales: {sum: item_sales}

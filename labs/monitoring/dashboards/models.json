@@ -1,0 +1,302 @@
+{
+ "uid": "models",
+ "title": "モデルの入力の変化",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "",
+ "editable": false,
+ "time": {
+  "from": "2026-08-31T15:00:00.000Z",
+  "to": "2026-11-30T14:59:59.000Z"
+ },
+ "tags": [
+  "shiosai"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "1. 学習したときと、同じ分布か",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "title": "9 月とのずれ（PSI）。0.2 を超えたら調べる",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "ranker"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "ranker"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://ranker.ml:8000/drift",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "psi",
+     "format": "timeseries",
+     "columns": [
+      {
+       "selector": "day",
+       "text": "日",
+       "type": "timestamp"
+      },
+      {
+       "selector": "feature",
+       "text": "特徴量",
+       "type": "string"
+      },
+      {
+       "selector": "psi",
+       "text": "PSI",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 0.2,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     },
+     "displayName": "${__field.labels.特徴量}"
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "row",
+   "title": "2. 何が、どう変わったか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 4,
+   "title": "価格の比の中央値（新しい出品）",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "ranker"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "ranker"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://ranker.ml:8000/drift",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "usual",
+     "format": "timeseries",
+     "columns": [
+      {
+       "selector": "day",
+       "text": "日",
+       "type": "timestamp"
+      },
+      {
+       "selector": "ratio",
+       "text": "価格の比",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 5,
+   "title": "新しい出品の数",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "ranker"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 11,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "ranker"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://ranker.ml:8000/drift",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "usual",
+     "format": "timeseries",
+     "columns": [
+      {
+       "selector": "day",
+       "text": "日",
+       "type": "timestamp"
+      },
+      {
+       "selector": "listings",
+       "text": "出品の数",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

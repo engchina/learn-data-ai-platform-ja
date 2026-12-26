@@ -1,0 +1,10 @@
+name: seller_daily_sales
+owner: 分析
+description: 出品者ごと、日ごとの商品の売上
+source: orders
+where: ["status <> 'cancelled'"]
+partition: day
+columns:
+  day:        {key: day}
+  seller_id:  {key: seller_id}
+  item_sales: {sum: item_amount}

@@ -1,0 +1,116 @@
+# 第48章：索引・検索・回答の三つのサービスと、道具を動かす Pod
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: indexer, labels: {code: rag}}
+spec:
+  replicas: 3                       # トピックのパーティションは 6 つ。Pod で分け合う
+  selector: {matchLabels: {app: indexer}}
+  template:
+    metadata: {labels: {app: indexer}}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: code, configMap: {name: rag-code}}
+        - name: db
+          secret: {secretName: rag-db, items: [{key: indexer, path: indexer}]}
+        - {name: kafka, secret: {secretName: listings-reader}}
+      containers:
+        - name: main
+          image: shiosai-rag:1
+          command: [python, /app/indexer.py]
+          env: [{name: OMP_NUM_THREADS, value: "1"}]
+          resources:
+            requests: {cpu: 500m, memory: 700Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+          volumeMounts:
+            - {name: code, mountPath: /app}
+            - {name: db, mountPath: /secrets/rag-db}
+            - {name: kafka, mountPath: /secrets/listings-reader}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: search}
+spec:
+  selector: {app: search}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: search, labels: {code: rag}}
+spec:
+  selector: {matchLabels: {app: search}}
+  template:
+    metadata: {labels: {app: search}}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: code, configMap: {name: rag-code}}
+        - name: db
+          secret: {secretName: rag-db, items: [{key: search, path: search}]}
+      containers:
+        - name: main
+          image: shiosai-rag:1
+          command: [uvicorn, --app-dir, /app, search:app, --host, 0.0.0.0, --no-access-log]
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          resources:
+            requests: {cpu: 200m, memory: 700Mi}
+            limits: {cpu: "1", memory: 1536Mi}
+          volumeMounts:
+            - {name: code, mountPath: /app}
+            - {name: db, mountPath: /secrets/rag-db}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: answer}
+spec:
+  selector: {app: answer}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: answer, labels: {code: rag}}
+spec:
+  selector: {matchLabels: {app: answer}}
+  template:
+    metadata: {labels: {app: answer}}
+    spec:
+      automountServiceAccountToken: false
+      volumes: [{name: code, configMap: {name: rag-code}}]
+      containers:
+        - name: main                  # データベースのパスワードを、持たない
+          image: shiosai-rag:1
+          command: [uvicorn, --app-dir, /app, answer:app, --host, 0.0.0.0, --no-access-log]
+          env:
+            - {name: SEARCH_URL, value: "http://search:8000"}
+            - {name: LLM_URL, value: "http://llm:8080"}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          resources: {requests: {cpu: 50m, memory: 150Mi}, limits: {memory: 512Mi}}
+          volumeMounts: [{name: code, mountPath: /app}]
+---
+# 出品の変更を送る、測る、採点する。サービスではない
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tools}
+spec:
+  selector: {matchLabels: {app: tools}}
+  template:
+    metadata: {labels: {app: tools}}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: code, configMap: {name: rag-code}}
+        - {name: db, secret: {secretName: rag-db}}
+        - {name: writer, secret: {secretName: listings-writer}}
+        - {name: reader, secret: {secretName: listings-reader}}
+      containers:
+        - name: main
+          image: shiosai-rag:1
+          command: [sleep, infinity]
+          resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {cpu: "1", memory: 2Gi}}
+          volumeMounts:
+            - {name: code, mountPath: /app}
+            - {name: db, mountPath: /secrets/rag-db}
+            - {name: writer, mountPath: /secrets/listings-writer}
+            - {name: reader, mountPath: /secrets/listings-reader}

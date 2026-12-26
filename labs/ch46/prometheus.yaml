@@ -1,0 +1,5 @@
+# vLLM の /metrics を 2 秒ごとに読む。30 秒ずつの変化を見るので、ふつうの 15 秒より短くする
+global: {scrape_interval: 2s}
+scrape_configs:
+  - job_name: vllm
+    static_configs: [{targets: ["vllm:8000"]}]

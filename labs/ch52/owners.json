@@ -1,0 +1,22 @@
+{
+  "jobs": {
+    "orders-stream": "分析", "seller-sales": "出品者支援",
+    "gmv-live": "売場"
+  },
+  "namespaces": {"shop": "売場", "ml": "機械学習", "rag": "問い合わせ"},
+  "topics": {
+    "clicks": "分析", "clicks-per-minute": "分析",
+    "sales-by-seller": "出品者支援", "listings-changes": "問い合わせ",
+    "orders-live": "売場", "gmv-live": "売場",
+    "orders-events": "共通", "_schemas": "共通"
+  },
+  "tables": {
+    "market.orders": "共通", "market.listings": "共通",
+    "market.sellers": "共通", "internal.users": "共通",
+    "market.orders_stream": "分析", "mart.shared_day_category": "共通"
+  },
+  "buckets": {
+    "shiosai-airflow": "共通", "shiosai-kafka": "共通",
+    "shiosai-ml": "機械学習"
+  }
+}

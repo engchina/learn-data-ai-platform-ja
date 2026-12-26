@@ -1,0 +1,67 @@
+# 第49章：注文の受付（shop）と、直近の流通総額の表示（gmv-view）
+apiVersion: v1
+kind: Service
+metadata: {name: shop}
+spec: {selector: {app: shop}, ports: [{port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop}
+spec:
+  strategy: {type: RollingUpdate}
+  selector: {matchLabels: {app: shop}}
+  template:
+    metadata: {labels: {app: shop}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [opentelemetry-instrument, uvicorn, "shop:app", --host, 0.0.0.0, --port, "8000"]
+          env:
+            - {name: OTEL_SERVICE_NAME, value: shop}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoring:4318"}
+            - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf}
+            - {name: OTEL_METRIC_EXPORT_INTERVAL, value: "5000"}
+            - {name: OTEL_PYTHON_FASTAPI_EXCLUDED_URLS, value: healthz}
+            - {name: OTEL_PYTHON_ASGI_EXCLUDE_SPANS, value: "send,receive"}
+            - {name: OTEL_PYTHON_LOG_CORRELATION, value: "true"}   # INFO のログも送り、番号を付ける
+            - {name: ORDER_LABELS, value: category}
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 384Mi}}
+          volumeMounts: [{name: kafka-user, mountPath: /users/shop}]
+      volumes: [{name: kafka-user, secret: {secretName: shop}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: gmv-view}
+spec: {selector: {app: gmv-view}, ports: [{port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gmv-view}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: gmv-view}}
+  template:
+    metadata: {labels: {app: gmv-view}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [opentelemetry-instrument, uvicorn, "view:app", --host, 0.0.0.0, --port, "8000"]
+          env:
+            - {name: OTEL_SERVICE_NAME, value: gmv-view}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoring:4318"}
+            - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf}
+            - {name: OTEL_METRIC_EXPORT_INTERVAL, value: "5000"}
+            - {name: OTEL_PYTHON_FASTAPI_EXCLUDED_URLS, value: healthz}
+            - {name: OTEL_PYTHON_ASGI_EXCLUDE_SPANS, value: "send,receive"}
+            - {name: OTEL_PYTHON_LOG_CORRELATION, value: "true"}   # INFO のログも送り、番号を付ける
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 384Mi}}
+          volumeMounts: [{name: kafka-user, mountPath: /users/gmv-view}]
+      volumes: [{name: kafka-user, secret: {secretName: gmv-view}}]

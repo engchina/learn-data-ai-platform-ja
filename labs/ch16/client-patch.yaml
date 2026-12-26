@@ -1,0 +1,12 @@
+# spark-client に足すもの：Pod を作る権限と、HDFS を使うための設定
+spec:
+  template:
+    spec:
+      serviceAccountName: spark
+      containers:
+        - name: spark
+          env:
+            - {name: HADOOP_CONF_DIR, value: /etc/hadoop/conf}
+            - {name: HADOOP_USER_NAME, value: batch}
+          volumeMounts: [{name: hadoop, mountPath: /etc/hadoop/conf}]
+      volumes: [{name: hadoop, configMap: {name: hadoop-conf}}]

@@ -1,0 +1,2 @@
+0.6b       Qwen/Qwen3-0.6B            c1899de289a04d12100db370d81485cdf75e47ca
+0.6b-int8  Qwen/Qwen3-0.6B-GPTQ-Int8  d3f20e7e71825fe57ad32705b396e9e156279107

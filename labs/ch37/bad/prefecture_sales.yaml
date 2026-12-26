@@ -1,0 +1,10 @@
+name: prefecture_sales
+owner: 営業
+description: 出品者の都道府県ごとの商品の売上
+source: orders
+join: {sellers: seller_id, listings: seller_id}
+where: ["state <> 'cancelled'"]
+partition: month
+columns:
+  prefecture: {key: prefecture}
+  item_sales: {sum: status}

@@ -1,0 +1,11 @@
+# RustFS：1 台で動かす（演習用）。本番では distributed にして、複数の台に分ける
+mode:
+  standalone: {enabled: true}
+  distributed: {enabled: false}
+secret:
+  existingSecret: rustfs-root
+storageclass:
+  name: standard
+  dataStorageSize: 50Gi
+  logStorageSize: 1Gi
+ingress: {enabled: false}

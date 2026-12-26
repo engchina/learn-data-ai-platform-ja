@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="560" fill="#fff"/>
+  <rect x="250" y="20" width="220" height="46" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="48.9" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Iceberg</text>
+  <rect x="480" y="20" width="220" height="46" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="48.9" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Paimon</text>
+  <rect x="710" y="20" width="260" height="46" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="48.9" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Fluss</text>
+  <text x="30" y="112" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">数字の古さ</text>
+  <rect x="250" y="84" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="111.0" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">8.1 秒</text>
+  <rect x="480" y="84" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="111.0" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">6.4 秒</text>
+  <rect x="710" y="84" width="260" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="840.0" y="111.0" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">2.4 秒（レイク側 47.8 秒）</text>
+  <text x="30" y="164" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">数えて返るまで</text>
+  <rect x="250" y="136" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="162.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">1.9 秒</text>
+  <rect x="480" y="136" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="162.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">2.3 秒</text>
+  <rect x="710" y="136" width="260" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="162.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">2.7 秒（レイク側 0.9 秒）</text>
+  <text x="30" y="216" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">1 件を引く</text>
+  <rect x="250" y="188" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="214.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">1.0 秒</text>
+  <rect x="480" y="188" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="214.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">1.3 秒</text>
+  <rect x="710" y="188" width="260" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="840.0" y="214.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">0.6 秒</text>
+  <text x="30" y="268" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">順番が逆に届いた変化</text>
+  <rect x="250" y="240" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="266.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">先に Flink で選ぶ</text>
+  <rect x="480" y="240" width="220" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="590.0" y="266.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">表の設定で選ぶ</text>
+  <rect x="710" y="240" width="260" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="840.0" y="266.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">表の設定で選ぶ</text>
+  <text x="30" y="320" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">ファイルのまとめ</text>
+  <rect x="250" y="292" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="318.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">別に動かす（第14章）</text>
+  <rect x="480" y="292" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="318.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">書くジョブが行う</text>
+  <rect x="710" y="292" width="260" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="318.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">サーバーが行う</text>
+  <text x="30" y="372" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">増える物</text>
+  <rect x="250" y="344" width="220" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="360.0" y="370.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">なし</text>
+  <rect x="480" y="344" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="370.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">書き手と読み手の部品</text>
+  <rect x="710" y="344" width="260" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="370.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">サーバー 3 種と、移すジョブ</text>
+  <text x="30" y="424" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">いまの道具で読む</text>
+  <rect x="250" y="396" width="220" height="44" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="360.0" y="422.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">そのまま読める</text>
+  <rect x="480" y="396" width="220" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="422.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">部品を足す</text>
+  <rect x="710" y="396" width="260" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="422.9" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b2b2b">レイク側は、そのまま読める</text>
+  <text x="30" y="482" font-size="15.5" font-weight="bold" text-anchor="start" fill="#2b2b2b">向く用途</text>
+  <rect x="250" y="452" width="220" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="360.0" y="482.9" font-size="15.5" font-weight="bold" text-anchor="middle" fill="#2b2b2b">ほかの表とつなぐ</text>
+  <text x="360.0" y="505.6" font-size="15" text-anchor="middle" fill="#2b2b2b">数秒の遅れでよい</text>
+  <rect x="480" y="452" width="220" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="590.0" y="482.9" font-size="15.5" font-weight="bold" text-anchor="middle" fill="#2b2b2b">更新が多く</text>
+  <text x="590.0" y="505.6" font-size="15" text-anchor="middle" fill="#2b2b2b">自動でまとめたい</text>
+  <rect x="710" y="452" width="260" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="840.0" y="482.9" font-size="15.5" font-weight="bold" text-anchor="middle" fill="#2b2b2b">書いてすぐ引きたい</text>
+  <text x="840.0" y="505.6" font-size="15" text-anchor="middle" fill="#2b2b2b">流れとして読みたい</text>
+</svg>

@@ -1,0 +1,10 @@
+name: net_total
+label: 確定した金額
+owner: 経理
+unit: 円
+description: 取消しを除いた、注文の合計の金額
+source: orders
+join: {listings: listing_id}
+where: ["NOT status = 'cancelled'"]
+value: {sum: total_amount}
+axes: [day, category]

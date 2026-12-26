@@ -1,0 +1,12 @@
+    # 増減を任せる。いちばん忙しい所の忙しさが 6 割になるように、並列度を決める
+    job.autoscaler.enabled: "true"
+    job.autoscaler.utilization.target: "0.6"
+    job.autoscaler.vertex.max-parallelism: "4"
+    # 測る時間。既定は 15 分。演習なので、短くする
+    job.autoscaler.metrics.window: 2m
+    job.autoscaler.stabilization.interval: 30s
+    # 減らすのを待つ時間。既定は 1 時間
+    job.autoscaler.scale-down.interval: 1m
+    kubernetes.operator.reconcile.interval: 15s
+    # 並列度を変えるとき、ジョブを作り直さない
+    jobmanager.scheduler: adaptive

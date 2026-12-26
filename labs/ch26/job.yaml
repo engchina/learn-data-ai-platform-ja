@@ -1,0 +1,42 @@
+# 第26章：run.sh が、名前とプログラムを置き換えて使う
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: clicks-trial
+spec:
+  image: "@IMAGE@"
+  flinkVersion: v2_2
+  serviceAccount: flink
+  job:
+    jarURI: local:///opt/flink/@JAR@
+    entryClass: "@CLASS@"
+    args: "@ARGS@"
+    parallelism: 2
+    upgradeMode: stateless          # 始めから数え直す試し。途中の状態は引き継がない
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+    execution.checkpointing.interval: 60s
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+    # 状態は、メモリーではなく、手元のディスクに置く（第27章）
+    state.backend.type: rocksdb
+  jobManager:
+    resource: {cpu: 0.5, memory: 1536m}
+  taskManager:
+    resource: {cpu: 2, memory: 3072m}
+  podTemplate:
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+          volumeMounts:
+            - {name: sql, mountPath: /sql}
+            - {name: kafka-user, mountPath: /users/flink}
+      volumes:
+        - {name: sql, configMap: {name: clicks-trial-sql}}
+        - {name: kafka-user, secret: {secretName: flink}}

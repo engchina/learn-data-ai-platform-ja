@@ -1,0 +1,45 @@
+# 第30章：Fluss の Helm の値。試すための最小の形（係は 1 台ずつ、写しは 1）
+image: {repository: shiosai-fluss, tag: 1.0.0}
+configurationOverrides:
+  zookeeper.address: zookeeper:2181
+  default.bucket.number: 4
+  default.replication.factor: 1
+  data.dir: /data/fluss
+  # 古くなったログと、表の控えは、RustFS へ逃がす
+  remote.data.dir: s3://shiosai-flink/fluss
+  s3.endpoint: http://rustfs-svc.lakehouse:9000
+  s3.region: us-east-1
+  s3.path-style-access: "true"
+  s3.access-key: ${env:S3_ACCESS}
+  s3.secret-key: ${env:S3_SECRET}
+  # 利用者に、期限の付いた鍵を渡すための設定
+  s3.assumed.role.arn: arn:aws:iam::000000000000:role/flink
+  s3.assumed.role.sts.endpoint: http://rustfs-svc.lakehouse:9000
+  # 移す先は、いつもの Polaris の Iceberg
+  datalake.enabled: "true"
+  datalake.format: iceberg
+  datalake.iceberg.type: rest
+  datalake.iceberg.io-impl: org.apache.iceberg.aws.s3.S3FileIO
+  datalake.iceberg.uri: http://polaris.lakehouse:8181/api/catalog
+  datalake.iceberg.oauth2-server-uri: http://polaris.lakehouse:8181/api/catalog/v1/oauth/tokens
+  datalake.iceberg.warehouse: shiosai
+  datalake.iceberg.scope: PRINCIPAL_ROLE:ALL
+  datalake.iceberg.credential: ${env:POLARIS_CREDENTIAL}
+  datalake.iceberg.header.X-Iceberg-Access-Delegation: vended-credentials
+secrets:
+  env:
+    - {name: S3_ACCESS, secretName: rustfs-flink, key: access}
+    - {name: S3_SECRET, secretName: rustfs-flink, key: secret}
+    - {name: POLARIS_CREDENTIAL, secretName: three-catalogs, key: credential}
+coordinator:
+  numberOfReplicas: 1
+tablet:
+  numberOfReplicas: 1
+  storage: {enabled: true, size: 5Gi}
+resources:
+  coordinatorServer:
+    requests: {cpu: 250m, memory: 1Gi}
+    limits: {memory: 1536Mi}
+  tabletServer:
+    requests: {cpu: 500m, memory: 2Gi}
+    limits: {memory: 3Gi}

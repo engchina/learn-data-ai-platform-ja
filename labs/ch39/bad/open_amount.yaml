@@ -1,0 +1,9 @@
+name: open_amount
+label: 支払い待ちの金額
+owner: 経理
+unit: 円
+description: まだ支払われていない注文の、合計の金額
+source: orders
+where: ["status = 'placed'"]
+value: {sum: total_amount}
+axes: [day]

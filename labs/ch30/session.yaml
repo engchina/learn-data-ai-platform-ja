@@ -1,0 +1,79 @@
+# 第30章：試しの問い合わせとジョブをまとめて動かす、セッションの Flink（three）と、SQL の受付（gateway）
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: three
+spec:
+  image: shiosai-flink-three:2.2.2
+  flinkVersion: v2_2
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "4"
+    # 試しなので、動いているジョブがあっても、消せるようにする
+    kubernetes.operator.session.block-on-unmanaged-jobs: "false"
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+    # 同じ名前のクラスが三つの部品にある。Flink の側を先に使う
+    classloader.resolve-order: parent-first
+    classloader.check-leaked-classloader: "false"
+  jobManager:
+    resource: {cpu: 0.5, memory: 1536m}
+  taskManager:
+    resource: {cpu: 2, memory: 4096m}
+  podTemplate:
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - {name: AWS_REGION, value: us-east-1}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+          volumeMounts:
+            - {name: kafka-user, mountPath: /users/flink}
+            - {name: catalogs, mountPath: /catalogs}
+      volumes:
+        - {name: kafka-user, secret: {secretName: flink}}
+        - {name: catalogs, secret: {secretName: three-catalogs}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gateway}
+spec:
+  selector: {matchLabels: {app: gateway}}
+  template:
+    metadata: {labels: {app: gateway}}
+    spec:
+      containers:
+        - name: gateway
+          image: shiosai-flink-three:2.2.2
+          args: [/opt/flink/bin/sql-gateway.sh, start-foreground]
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - {name: AWS_REGION, value: us-east-1}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+            - name: FLINK_PROPERTIES
+              value: |
+                execution.target: remote
+                rest.address: three-rest
+                sql-gateway.endpoint.rest.address: 0.0.0.0
+                table.catalog-store.kind: file
+                table.catalog-store.file.path: file:///catalogs
+                table.local-time-zone: UTC
+                s3.endpoint: http://rustfs-svc.lakehouse:9000
+                s3.path.style.access: true
+                classloader.resolve-order: parent-first
+                classloader.check-leaked-classloader: false
+          ports: [{containerPort: 8083}]
+          readinessProbe: {tcpSocket: {port: 8083}}
+          resources: {requests: {cpu: 250m, memory: 1Gi}, limits: {memory: 2Gi}}
+          volumeMounts:
+            - {name: kafka-user, mountPath: /users/flink}
+            - {name: catalogs, mountPath: /catalogs}
+      volumes:
+        - {name: kafka-user, secret: {secretName: flink}}
+        - {name: catalogs, secret: {secretName: three-catalogs}}

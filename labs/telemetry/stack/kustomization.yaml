@@ -1,0 +1,7 @@
+# トレースとログの土台（第49章）。Prometheus と Grafana と同じ名前空間 monitoring に置く
+namespace: monitoring
+resources: [tempo.yaml, loki.yaml, collector.yaml]
+configMapGenerator:
+  - {name: tempo, files: [tempo.yml]}
+  - {name: loki, files: [loki.yml]}
+  - {name: otel-collector, files: [collector.yml]}

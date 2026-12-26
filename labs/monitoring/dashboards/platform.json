@@ -1,0 +1,1144 @@
+{
+ "uid": "platform",
+ "title": "基盤の状態",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "10s",
+ "editable": false,
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "tags": [
+  "shiosai"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "1. データを失わず、書けるか（HDFS）",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "title": "active の NameNode",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "count(fs_namesystem_capacity_total{hastate=\"active\"}) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 1,
+        "color": "green"
+       },
+       {
+        "value": 2,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "title": "生きている DataNode",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(fs_namesystem_num_live_data_nodes{hastate=\"active\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 3,
+        "color": "green"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "title": "複製が足りない",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(fs_namesystem_low_redundancy_blocks{hastate=\"active\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 5,
+   "title": "どこにもない",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(fs_namesystem_missing_blocks{hastate=\"active\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 6,
+   "title": "使った容量",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(1 - fs_namesystem_capacity_remaining{hastate=\"active\"} / fs_namesystem_capacity_total{hastate=\"active\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 0.7,
+        "color": "orange"
+       },
+       {
+        "value": 0.85,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 7,
+   "title": "集められない相手",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "count(up{job!='pods'} == 0) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 8,
+   "type": "row",
+   "title": "2. ジョブを待たせていないか（YARN と YuniKorn）",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 9,
+   "title": "使っているコア",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "yunikorn_queue_resource{queue!=\"root\", resource=\"vcore\", state=\"allocated\"} / 1000",
+     "legendFormat": "{{queue}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(queue_metrics_allocated_v_cores{queue=\"root\"})",
+     "legendFormat": "YARN",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "title": "割り当てを待つコア",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "yunikorn_queue_resource{queue!=\"root\", resource=\"vcore\", state=\"pending\"} / 1000",
+     "legendFormat": "{{queue}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(queue_metrics_pending_v_cores{queue=\"root\"})",
+     "legendFormat": "YARN",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 11,
+   "title": "始まるのを待つジョブ",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "yunikorn_queue_app{state=\"accepted\"}",
+     "legendFormat": "{{queue}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(queue_metrics_apps_pending{queue=\"root\"})",
+     "legendFormat": "YARN",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "row",
+   "title": "3. ジョブは進んでいるか（Kubernetes の Spark）",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 13,
+   "title": "動いているタスク",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (application_name) (metrics_executor_activeTasks)",
+     "legendFormat": "{{application_name}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "title": "1 秒に終わったタスク",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 12,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (application_name) (rate(metrics_executor_completedTasks_total[30s]))",
+     "legendFormat": "{{application_name}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "title": "失敗したジョブ",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 12,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(kube_pod_status_phase{namespace=\"lakehouse\", phase=\"Failed\"} * on(pod) group_left kube_pod_labels{label_spark_role=\"driver\"}) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 16,
+   "title": "動いているジョブ",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 12,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(kube_pod_status_phase{namespace=\"lakehouse\", phase=\"Running\"} * on(pod) group_left kube_pod_labels{label_spark_role=\"driver\"}) or vector(0)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 17,
+   "type": "row",
+   "title": "4. 端末に余りはあるか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 18,
+   "title": "CPU の使用率",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))",
+     "legendFormat": "CPU",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "title": "使えるメモリー",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 18,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "node_memory_MemAvailable_bytes",
+     "legendFormat": "使える",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "node_memory_MemTotal_bytes",
+     "legendFormat": "全体",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "bytes",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 20,
+   "title": "空きディスク",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 18,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(node_filesystem_avail_bytes{fstype=\"ext4\"})",
+     "legendFormat": "空き",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "bytes",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

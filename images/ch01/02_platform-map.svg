@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="690" fill="#fff"/>
+  <rect x="20" y="20" width="960" height="70" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.5"/>
+  <text x="40" y="62" font-size="19" font-weight="bold">Apache Airflow</text>
+  <text x="205" y="62" font-size="16">いつ、どの順で動かすかを決める</text>
+  <text x="960" y="62" font-size="17" font-weight="bold" text-anchor="end" fill="#C74634">第6部</text>
+  <rect x="20" y="138" width="150" height="102" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="95.0" y="182.8" font-size="18" font-weight="bold" text-anchor="middle">注文の画面</text>
+  <text x="95.0" y="210.8" font-size="15" text-anchor="middle">注文とクリック</text>
+  <text x="24" y="132" font-size="15" font-weight="bold" fill="#C74634"></text>
+  <rect x="220" y="138" width="190" height="102" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="315.0" y="171.8" font-size="18" font-weight="bold" text-anchor="middle">Apache Kafka</text>
+  <text x="315.0" y="199.8" font-size="15" text-anchor="middle">イベントを受け取り</text>
+  <text x="315.0" y="221.8" font-size="15" text-anchor="middle">ためて渡す</text>
+  <text x="224" y="132" font-size="15" font-weight="bold" fill="#C74634">第4部</text>
+  <rect x="460" y="138" width="190" height="102" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="555.0" y="171.8" font-size="18" font-weight="bold" text-anchor="middle">Apache Flink</text>
+  <text x="555.0" y="199.8" font-size="15" text-anchor="middle">届いた順に計算し</text>
+  <text x="555.0" y="221.8" font-size="15" text-anchor="middle">5分以内に書く</text>
+  <text x="464" y="132" font-size="15" font-weight="bold" fill="#C74634">第5部</text>
+  <rect x="220" y="308" width="190" height="112" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="315.0" y="346.8" font-size="18" font-weight="bold" text-anchor="middle">Hadoop</text>
+  <text x="315.0" y="374.8" font-size="15" text-anchor="middle">HDFS に置き</text>
+  <text x="315.0" y="396.8" font-size="15" text-anchor="middle">YARN で計算を分ける</text>
+  <text x="224" y="302" font-size="15" font-weight="bold" fill="#C74634">第2部</text>
+  <rect x="460" y="308" width="250" height="112" rx="8" fill="#fbeeea" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="585.0" y="346.8" font-size="18" font-weight="bold" text-anchor="middle">Apache Iceberg の表</text>
+  <text x="585.0" y="374.8" font-size="15" text-anchor="middle">置き場所は RustFS</text>
+  <text x="585.0" y="396.8" font-size="15" text-anchor="middle">カタログは Apache Polaris</text>
+  <text x="464" y="302" font-size="15" font-weight="bold" fill="#C74634">第3部</text>
+  <rect x="460" y="488" width="250" height="92" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="585.0" y="527.8" font-size="18" font-weight="bold" text-anchor="middle">Apache Spark</text>
+  <text x="585.0" y="555.8" font-size="15" text-anchor="middle">まとめて集計し、直す</text>
+  <text x="464" y="482" font-size="15" font-weight="bold" fill="#C74634">第2部・第3部</text>
+  <rect x="760" y="138" width="220" height="102" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="870.0" y="182.8" font-size="18" font-weight="bold" text-anchor="middle">指標</text>
+  <text x="870.0" y="210.8" font-size="15" text-anchor="middle">定義を一つにして配る</text>
+  <text x="764" y="132" font-size="15" font-weight="bold" fill="#C74634">第7部</text>
+  <rect x="760" y="308" width="220" height="112" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="870.0" y="346.8" font-size="18" font-weight="bold" text-anchor="middle">Ray</text>
+  <text x="870.0" y="374.8" font-size="15" text-anchor="middle">特徴量を作り</text>
+  <text x="870.0" y="396.8" font-size="15" text-anchor="middle">モデルを学習する</text>
+  <text x="764" y="302" font-size="15" font-weight="bold" fill="#C74634">第8部</text>
+  <rect x="760" y="488" width="220" height="92" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="870.0" y="527.8" font-size="18" font-weight="bold" text-anchor="middle">vLLM</text>
+  <text x="870.0" y="555.8" font-size="15" text-anchor="middle">LLM の答えを返す</text>
+  <text x="764" y="482" font-size="15" font-weight="bold" fill="#C74634">第8部</text>
+  <path d="M170,189 L216,189" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M410,189 L456,189" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M555,240 L555,304" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M410,364 L456,364" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <text x="433" y="352" font-size="14" text-anchor="middle">移す</text>
+  <path d="M600,486 L600,424" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M655,420 L655,484" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M690,306 L690,200 L756,200" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M710,364 L756,364" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M870,420 L870,484" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <text x="880" y="456" font-size="14">配信する</text>
+  <path d="M95,240 L95,540 L456,540" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <text x="110" y="528" font-size="14">夜にまとめて取り込む</text>
+  <rect x="20" y="610" width="470" height="60" rx="8" fill="#f7f3f1" stroke="#d8c6c0" stroke-width="1.5"/>
+  <text x="38" y="647" font-size="18" font-weight="bold">Kubernetes（kind）</text>
+  <text x="215" y="647" font-size="15">部品を動かす土台</text>
+  <text x="476" y="647" font-size="16" font-weight="bold" text-anchor="end" fill="#C74634">第1部</text>
+  <rect x="510" y="610" width="470" height="60" rx="8" fill="#f7f3f1" stroke="#d8c6c0" stroke-width="1.5"/>
+  <text x="528" y="647" font-size="18" font-weight="bold">観測と運用</text>
+  <text x="638" y="647" font-size="15">測り、守り、引き継ぐ</text>
+  <text x="966" y="647" font-size="16" font-weight="bold" text-anchor="end" fill="#C74634">第3部・第9部</text>
+</svg>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 第31章：自作のオペレーター。Java Operator SDK（JOSDK）を使う -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>shiosai</groupId>
+  <artifactId>pipeline-operator</artifactId>
+  <version>1</version>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <josdk>5.7.1</josdk>
+    <fabric8>8.0.0</fabric8>
+  </properties>
+  <dependencies>
+    <dependency><groupId>io.javaoperatorsdk</groupId><artifactId>operator-framework</artifactId><version>${josdk}</version></dependency>
+    <dependency><groupId>io.fabric8</groupId><artifactId>generator-annotations</artifactId><version>${fabric8}</version></dependency>
+    <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId><version>2.0.17</version></dependency>
+    <dependency><groupId>io.javaoperatorsdk</groupId><artifactId>operator-framework-junit</artifactId><version>${josdk}</version><scope>test</scope></dependency>
+    <dependency><groupId>io.fabric8</groupId><artifactId>kube-api-test-client-inject</artifactId><version>${fabric8}</version><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <finalName>pipeline-operator</finalName>
+    <plugins>
+      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.0</version></plugin>
+      <!-- Java のクラスから、CRD（宣言の形の定義）を作る -->
+      <plugin><groupId>io.fabric8</groupId><artifactId>crd-generator-maven-plugin</artifactId><version>${fabric8}</version>
+        <executions><execution><goals><goal>generate</goal></goals></execution></executions></plugin>
+      <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.3</version><configuration><trimStackTrace>true</trimStackTrace></configuration></plugin>
+      <plugin><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version>
+        <executions><execution><phase>package</phase><goals><goal>copy-dependencies</goal></goals>
+          <configuration><includeScope>runtime</includeScope><outputDirectory>target/lib</outputDirectory></configuration></execution></executions></plugin>
+    </plugins>
+  </build>
+</project>

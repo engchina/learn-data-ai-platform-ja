@@ -1,0 +1,48 @@
+# 知らせをまとめ、送り先を分ける（第50章）
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: alertmanager}
+data:
+  alertmanager.yml: |
+    route:
+      receiver: ticket                 # ふだんの仕事で直すもの
+      group_by: [slo]                  # 同じ SLO の知らせは、一つにまとめる
+      group_wait: 10s
+      repeat_interval: 4h
+      routes:
+        - {matchers: ['severity="page"'], receiver: page}
+    inhibit_rules:                     # 呼び出し中は、同じ SLO の弱い知らせを止める
+      - {source_matchers: ['severity="page"'], target_matchers: ['severity="ticket"'], equal: [slo]}
+    receivers:
+      - {name: page, webhook_configs: [{url: "http://pager.shop:8000/page"}]}
+      - {name: ticket, webhook_configs: [{url: "http://pager.shop:8000/ticket"}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: alertmanager}
+spec: {selector: {app: alertmanager}, ports: [{port: 9093}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: alertmanager}
+spec:
+  selector: {matchLabels: {app: alertmanager}}
+  template:
+    metadata: {labels: {app: alertmanager, role: watcher}}
+    spec:
+      affinity:        # 見張る相手と、同じノードに置かない
+        podAffinity:     # 見張る側の三つは、一つのノードに集める。散らばると、受付の行き先がなくなる
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, namespaces: [shop, monitoring], labelSelector: {matchLabels: {role: watcher}}}
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, namespaces: [shop], labelSelector: {matchLabels: {app: shop}}}
+      automountServiceAccountToken: false
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.35.1
+          args: [--config.file=/etc/alertmanager/alertmanager.yml, --storage.path=/tmp]
+          readinessProbe: {httpGet: {path: /-/ready, port: 9093}, periodSeconds: 3}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 128Mi}}
+          volumeMounts: [{name: config, mountPath: /etc/alertmanager}]
+      volumes: [{name: config, configMap: {name: alertmanager}}]

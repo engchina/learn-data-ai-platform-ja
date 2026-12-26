@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<!-- 第16章：Kubernetes の Pod から、shiosai-hdfs を使うための設定（使う側だけ） -->
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://shiosai</value></property>
+</configuration>

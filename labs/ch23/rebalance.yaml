@@ -1,0 +1,9 @@
+# 第23章：足したブローカーへ、複製を分ける計画を立てさせる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaRebalance
+metadata:
+  name: add-one
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  mode: add-brokers
+  brokers: [6]

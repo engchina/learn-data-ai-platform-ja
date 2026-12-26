@@ -1,0 +1,10 @@
+name: seller_monthly_sales
+owner: 出品者支援
+description: 出品者ごと、月ごとの商品の売上
+source: orders
+where: ["status <> 'cancelled'"]
+partition: month
+columns:
+  month:      {month: day}
+  seller_id:  {key: seller_id}
+  item_sales: {sum: item_amount}

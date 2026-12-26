@@ -1,0 +1,24 @@
+# 第2章：メモリーの上限（128MiB）を超えるまで、16MiB ずつ使うコンテナー
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-limit
+spec:
+  restartPolicy: Never
+  containers:
+    - name: eater
+      image: python:3.12-slim
+      resources:
+        requests: {cpu: 100m, memory: 64Mi}
+        limits: {cpu: 500m, memory: 128Mi}
+      command: ["python3", "-u", "-c"]
+      args:
+        - |
+          import time
+          for name in ("memory.max", "cpu.max"):
+              print(name, open("/sys/fs/cgroup/" + name).read().strip())
+          held = []
+          while True:
+              held.append(bytearray(b"x" * 16 * 1024 * 1024))
+              print("使用中", len(held) * 16, "MiB")
+              time.sleep(0.2)

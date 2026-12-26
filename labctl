@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""演習の環境を一つのコマンドで調べ、章ごとに確かめ、やり直す。
+
+  ./labctl doctor            端末・データ・クラスターをまとめて調べる（問題があれば終了コード 1）
+  ./labctl doctor --host     端末だけを調べる（クラスターを作る前に使う）
+  ./labctl status            クラスターの Pod の数とメモリーの使用量
+  ./labctl versions          本書の版と、いま動いている版を並べる
+  ./labctl data <規模>       演習データを作り、正解と照らす（small・medium・large）
+  ./labctl check <章>        その章の結果を確かめる
+  ./labctl reset <章>        その章で作ったものだけを消して、やり直せるようにする
+  ./labctl logs <部品>       部品のログの終わりの 200 行
+  ./labctl ui <部品>         部品の画面を、この端末の localhost で開けるようにする
+
+クラスターは、名前が shiosai- で始まる kind のものだけを扱う。ほかのコンテナーやクラスターには触れない。
+labctl はクラスターそのものを作ったり消したりしない。
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "data" / "out"
+# 本書の版
+BOOK = {"kind": "0.33.0", "kubectl": "1.35", "helm": "4.3.3", "java": "17", "Kafka": "4.4.0", "Strimzi": "1.4.0", "Flink": "2.2.2",
+        "Flink Kubernetes Operator": "1.16.1", "RustFS": "1.1.0", "Polaris": "1.9.1"}
+MIN_CPU, MIN_MEMORY_GB, MIN_DISK_GB, MIN_INOTIFY = 16, 32, 200, 512
+# 部品：(Pod のラベル、画面の Service のラベル、画面のポート、画面のパス)
+PARTS = {"rustfs": ("app.kubernetes.io/name=rustfs", "app.kubernetes.io/name=rustfs", 9001, "/rustfs/console/"),
+         "polaris": ("app.kubernetes.io/name=polaris", None, None, None),
+         "kafka": ("app.kubernetes.io/name=kafka", None, None, None),
+         "strimzi": ("name=strimzi-cluster-operator", None, None, None),
+         "flink": ("type=flink-native-kubernetes", "type=flink-native-kubernetes", 8081, "/"),
+         "flink-operator": ("app.kubernetes.io/name=flink-kubernetes-operator", None, None, None)}
+
+
+def run(*cmd, timeout=20):
+    """コマンドの (終了コード, 標準出力, 標準エラー) を返す。コマンドがない・時間切れのときは終了コードを None にする。"""
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, p.stdout.strip(), p.stderr.strip()
+    except FileNotFoundError:
+        return None, "", f"{cmd[0]} が見つかりません"
+    except subprocess.TimeoutExpired:
+        return None, "", f"{timeout} 秒待っても終わりません"
+
+
+class Report:
+    """結果を1行ずつ表示し、NG の数を数える。"""
+
+    def __init__(self):
+        self.bad = 0
+
+    def __call__(self, level, label, detail="", hint=""):
+        self.bad += level == "NG"
+        pad = {"OK": "OK    ", "NG": "NG    ", "注意": "注意  ", "なし": "なし  "}[level]
+        print(f"{pad}{label}" + (f"：{detail}" if detail else ""))
+        if hint:
+            print(f"        → {hint}")
+
+
+def clusters():
+    rc, out, _ = run("kind", "get", "clusters")
+    return [c for c in out.splitlines() if c.startswith("shiosai-")] if rc == 0 else []
+
+
+def stopped(cluster):
+    return run("docker", "inspect", "-f", "{{.State.Running}}", f"{cluster}-control-plane")[1] == "false"
+
+
+def one_cluster(name):
+    found = clusters()
+    if name:
+        if name not in found:
+            sys.exit(f"クラスター {name} がありません。あるもの：{'、'.join(found) or 'なし'}")
+        return name
+    if not found:
+        sys.exit("shiosai- で始まるクラスターがありません。第2章で shiosai-a を作ります。")
+    if len(found) > 1 and "shiosai-a" not in found:
+        sys.exit(f"クラスターが複数あります。--cluster で選んでください：{'、'.join(found)}")
+    return "shiosai-a" if "shiosai-a" in found else found[0]
+
+
+def kubectl(cluster, *args, **kw):
+    return run("kubectl", "--context", f"kind-{cluster}", "--request-timeout=10s", *args, **kw)
+
+
+def items(cluster, kind):
+    """種類が登録されていないとき（オペレーターを入れる前）は空にする。"""
+    rc, out, err = kubectl(cluster, "get", kind, "-A", "-o", "json")
+    if rc == 0:
+        return json.loads(out)["items"]
+    if "the server doesn't have a resource type" in err:
+        return []
+    raise RuntimeError(err.splitlines()[-1] if err else "kubectl が失敗しました")
+
+
+def labelled(objects, selector):
+    k, v = selector.split("=")
+    return [o for o in objects if o["metadata"].get("labels", {}).get(k) == v]
+
+
+def pod_ready(p):
+    if p["status"].get("phase") == "Succeeded":
+        return True
+    return any(c["type"] == "Ready" and c["status"] == "True" for c in p["status"].get("conditions", []))
+
+
+def image_version(pods, pattern):
+    for p in pods:
+        for c in p["spec"]["containers"]:
+            m = re.search(pattern, c["image"])
+            if m:
+                return m.group(1)
+    return None
+
+
+def java_versions():
+    """既定の java と、/usr/lib/jvm にある JDK の大きな版の番号。"""
+    _, out, err = run("java", "-version")
+    m = re.search(r'version "(\d+)', out + err)
+    others = {m2.group(1) for p in Path("/usr/lib/jvm").glob("*") if (p / "bin/java").exists() and (m2 := re.search(r"(?:java|jdk|temurin)\D{0,3}(\d+)", p.name))}
+    return m.group(1) if m else None, others
+
+
+def host_versions():
+    pick = lambda out, pat: m.group(1) if (m := re.search(pat, out)) else None
+    return {"docker": pick(run("docker", "version", "--format", "{{.Server.Version}}")[1], r"([\d.]+)"),
+            "kind": pick(run("kind", "version")[1], r"v([\d.]+)"),
+            "kubectl": pick(run("kubectl", "version", "--client")[1], r"Client Version: v([\d.]+)"),
+            "helm": pick(run("helm", "version", "--short")[1], r"v([\d.]+)"),
+            "java": java_versions()[0],
+            "mvn": pick(run("mvn", "-v")[1], r"Apache Maven ([\d.]+)"),
+            "uv": pick(run("uv", "--version")[1], r"uv ([\d.]+)")}
+
+
+def cluster_versions(cluster):
+    pods = items(cluster, "pods")
+    v = {"RustFS": image_version(labelled(pods, PARTS["rustfs"][0]), r"rustfs/rustfs:([\d.]+)"),
+         "Polaris": image_version(labelled(pods, PARTS["polaris"][0]), r"apache/polaris:([\d.]+)"),
+         "Strimzi": image_version(labelled(pods, PARTS["strimzi"][0]), r"strimzi/operator:([\d.]+)"),
+         # このイメージのタグはコミットの番号なので、Helm が付けるラベルを読む
+         "Flink Kubernetes Operator": next((d["metadata"]["labels"].get("app.kubernetes.io/version")
+                                            for d in labelled(items(cluster, "deployments"), PARTS["flink-operator"][0])), None)}
+    kafka = items(cluster, "kafkas.kafka.strimzi.io")
+    flink = items(cluster, "flinkdeployments.flink.apache.org")
+    v["Kafka"] = next((k["status"].get("kafkaVersion") for k in kafka if k.get("status")), None)
+    v["Flink"] = next((f["status"].get("clusterInfo", {}).get("flink-version") for f in flink if f.get("status")), None)
+    return v
+
+
+def matches(name, actual):
+    want = BOOK.get(name)
+    return want is None or actual == want or actual.startswith(want + ".")
+
+
+def doctor_host(say):
+    print("== 端末 ==")
+    cpu = os.cpu_count() or 0
+    memory = int(re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1)) / 1024 ** 2
+    disk = shutil.disk_usage(ROOT).free / 1024 ** 3
+    say("OK" if cpu >= MIN_CPU else "注意", "CPU", f"{cpu} 論理プロセッサー（目安 {MIN_CPU} 以上）")
+    say("OK" if memory >= MIN_MEMORY_GB * 0.95 else "注意", "メモリー", f"{memory:.0f}GB（目安 {MIN_MEMORY_GB}GB 以上）")
+    say("OK" if disk >= MIN_DISK_GB else "注意", "空きディスク", f"{disk:.0f}GB（目安 {MIN_DISK_GB}GB 以上）")
+    versions = host_versions()
+    if versions["docker"]:
+        say("OK", "Docker", versions["docker"])
+    else:
+        say("NG", "Docker", "サーバーにつながりません", "Docker が動いているか、いまの利用者に使う権限があるかを確かめます")
+    for name in ("kind", "kubectl", "helm", "mvn", "uv"):
+        if not versions[name]:
+            say("NG", name, "見つかりません（第2章の Step 2 で入れます）")
+        elif matches(name, versions[name]):
+            say("OK", name, versions[name])
+        else:
+            say("注意", name, f"{versions[name]}（本書は {BOOK[name]}）")
+    default, others = java_versions()
+    if default == BOOK["java"]:
+        say("OK", "java", default)
+    elif BOOK["java"] in others:
+        say("OK", "java", f"{BOOK['java']} があります（既定は {default}）")
+    else:
+        say("NG", "java", f"JDK {BOOK['java']} がありません（既定は {default or 'なし'}。第2章の Step 2 で入れます）")
+    uv_python = os.environ.get("UV_PYTHON", "")
+    if uv_python.startswith("/") and not Path(uv_python).exists():
+        say("注意", "UV_PYTHON", "ない場所を指しています", "uv run に --python 3.12 を付けるか、シェルの設定から UV_PYTHON を外します")
+    inotify = int(Path("/proc/sys/fs/inotify/max_user_instances").read_text())
+    if inotify < MIN_INOTIFY:
+        say("注意", "inotify の上限", f"max_user_instances は {inotify}（kind の公式の文書の値は {MIN_INOTIFY}）",
+            "クラスターを作った後に、./labctl doctor で空きを確かめます")
+    else:
+        say("OK", "inotify の上限", str(inotify))
+
+
+def doctor_data(say):
+    print("\n== 演習データ ==")
+    found = [s for s in ("small", "medium", "large") if (OUT / s / "answers.json").exists()]
+    if found:
+        say("OK", "作ってあるもの", "、".join(found))
+    else:
+        say("なし", "演習データ", "まだ作っていません", "./labctl data small")
+
+
+def doctor_cluster(say, cluster):
+    print(f"\n== クラスター {cluster} ==")
+    if stopped(cluster):
+        return say("なし", "止まっています", "", f"使うときは docker start で {cluster}- の名前のコンテナーを起動します")
+    rc, _, err = kubectl(cluster, "get", "--raw=/readyz")
+    if rc != 0:
+        say("NG", "Kubernetes API", err.splitlines()[-1] if err else "応答がありません", f"docker ps -a で {cluster}- の名前のコンテナーを確かめます")
+        return
+    say("OK", "Kubernetes API")
+    try:
+        nodes, pods, pvcs, services = (items(cluster, k) for k in ("nodes", "pods", "pvc", "services"))
+        kafka, flink = items(cluster, "kafkas.kafka.strimzi.io"), items(cluster, "flinkdeployments.flink.apache.org")
+        versions = cluster_versions(cluster)
+    except RuntimeError as e:
+        say("NG", "状態の取得", str(e))
+        return
+    name = lambda o: f"{o['metadata'].get('namespace', '')}/{o['metadata']['name']}".lstrip("/")
+    down = [name(n) for n in nodes if not pod_ready(n)]
+    say("NG" if down else "OK", "ノード", "Ready でない：" + "、".join(down) if down else f"{len(nodes)} 台とも Ready")
+    # ノードの中で inotify を一つだけ作ってみる。294 は x86_64、26 は arm64 の inotify_init1 の番号
+    control = next((n["metadata"]["name"] for n in nodes if "node-role.kubernetes.io/control-plane" in n["metadata"]["labels"]), None)
+    number = {"x86_64": 294, "aarch64": 26}.get(os.uname().machine)
+    rc, _, _ = run("docker", "exec", control or f"{cluster}-control-plane", "perl", "-e", f"exit(syscall({number}, 0) < 0 ? 7 : 0)")
+    if number and rc == 7:
+        say("注意", "inotify", "使い切っています", "kubectl logs -f が失敗し、メモリー不足で止まったコンテナーの理由が OOMKilled ではなく Error になります。使わない Pod を減らします")
+    else:
+        say("OK", "inotify", "空きがあります")
+    down = [name(p) for p in pods if not pod_ready(p)]
+    say("NG" if down else "OK", "Pod", "Ready でない：" + "、".join(down) if down else f"{len(pods)} 個とも Ready か正常に完了",
+        "kubectl describe pod で理由を見ます" if down else "")
+    down = [name(p) for p in pvcs if p["status"].get("phase") != "Bound"]
+    say("NG" if down else "OK", "ボリューム", "割当てがない：" + "、".join(down) if down else f"{len(pvcs)} 個とも割当て済み")
+
+    def http(label, selector, port, path, good):
+        svc = [s for s in labelled(services, selector) if port in [p["port"] for p in s["spec"].get("ports", [])]]
+        if not svc:
+            return say("なし", label, "まだ入れていません")
+        m = svc[0]["metadata"]
+        rc, out, err = kubectl(cluster, "get", f"--raw=/api/v1/namespaces/{m['namespace']}/services/{m['name']}:{port}/proxy{path}")
+        ok = rc == 0 and good(out)
+        version = versions.get(label)
+        if ok and version and not matches(label, version):
+            return say("注意", label, f"応答あり。版は {version}（本書は {BOOK[label]}）")
+        say("OK" if ok else "NG", label, f"応答あり（{version}）" if ok else (err or out).splitlines()[-1][:160] if err or out else "応答なし",
+            "" if ok else f"./labctl logs {label.lower()}")
+
+    http("RustFS", PARTS["rustfs"][0], 9000, "/health", lambda t: json.loads(t).get("status") == "ok")
+    http("Polaris", PARTS["polaris"][0], 8182, "/q/health", lambda t: json.loads(t).get("status") == "UP")
+    if not kafka:
+        say("なし", "Kafka", "まだ入れていません")
+    for k in kafka:
+        ok = any(c["type"] == "Ready" and c["status"] == "True" for c in k.get("status", {}).get("conditions", []))
+        say("OK" if ok else "NG", f"Kafka {k['metadata']['name']}", f"Ready（{versions['Kafka']}）" if ok else "Ready ではありません", "" if ok else "./labctl logs strimzi")
+    if not flink:
+        say("なし", "Flink", "まだ入れていません")
+    for f in flink:
+        s = f.get("status", {})
+        ok = s.get("lifecycleState") == "STABLE" and s.get("jobManagerDeploymentStatus") == "READY"
+        say("OK" if ok else "NG", f"Flink {f['metadata']['name']}", f"{s.get('lifecycleState', '状態なし')}（{versions['Flink']}）", "" if ok else "./labctl logs flink-operator")
+
+
+def cmd_doctor(o):
+    say = Report()
+    doctor_host(say)
+    if not o.host:
+        doctor_data(say)
+        found = [one_cluster(o.cluster)] if o.cluster else clusters()
+        for c in found:
+            doctor_cluster(say, c)
+        if not found:
+            print("\n== クラスター ==")
+            say("なし", "shiosai- で始まるクラスター", "まだありません", "第2章で shiosai-a を作ります")
+    print(f"\n{'問題は見つかりませんでした' if not say.bad else f'{say.bad} 件の問題があります'}")
+    return 1 if say.bad else 0
+
+
+def cmd_status(o):
+    found = [one_cluster(o.cluster)] if o.cluster else clusters()
+    if not found:
+        print("shiosai- で始まるクラスターはありません")
+    for c in found:
+        if stopped(c):
+            print(f"{c}：止まっています")
+            continue
+        try:
+            pods = items(c, "pods")
+        except RuntimeError as e:
+            print(f"{c}：{e}")
+            continue
+        spaces = {}
+        for p in pods:
+            n = spaces.setdefault(p["metadata"]["namespace"], [0, 0])
+            n[0] += pod_ready(p)
+            n[1] += 1
+        print(f"{c}：" + "、".join(f"{k} {a}/{b}" for k, (a, b) in sorted(spaces.items())) + "（Ready の数／Pod の数）")
+    names = run("docker", "ps", "--filter", "name=^shiosai-", "--format", "{{.Names}}")[1].split()
+    if names:
+        print("\nコンテナーのメモリーと CPU：")
+        print(run("docker", "stats", "--no-stream", "--format", "  {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}", *names)[1])
+    return 0
+
+
+def pad(text, width):
+    """全角の文字を 2 桁と数えて、右を空白でそろえる"""
+    return text + " " * (width - sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text))
+
+
+def cmd_versions(o):
+    found = [one_cluster(o.cluster)] if o.cluster else clusters()
+    rows = [("端末", k, v) for k, v in host_versions().items()]
+    for c in found:
+        if stopped(c):
+            continue
+        rows += [(c, k, v) for k, v in cluster_versions(c).items()]
+    for where, name, actual in rows:
+        mark = "-" if not actual else "OK" if matches(name, actual) else "違う"
+        print(f"{pad(where, 11)}{pad(name, 27)}本書 {pad(BOOK.get(name, '指定なし'), 9)} いま {pad(actual or 'なし', 9)} {mark}")
+    return 0
+
+
+def cmd_data(o):
+    rc = subprocess.call([sys.executable, str(ROOT / "data/generate.py"), o.scale])
+    if rc or o.scale == "large":
+        return rc
+    return subprocess.call([sys.executable, str(ROOT / "data/verify.py"), o.scale])
+
+
+def chapter_script(chapter, name):
+    if not 1 <= chapter <= 55:
+        sys.exit("章は 1〜55 で指定してください。")
+    return ROOT / f"labs/ch{chapter:02}/{name}.sh"
+
+
+def cmd_check(o):
+    script = chapter_script(o.chapter, "check")
+    if not script.exists():
+        sys.exit(f"第{o.chapter}章には、自動で確かめるものがありません。本文の「確かめる」を見てください。")
+    return subprocess.call(["bash", str(script)], cwd=ROOT)
+
+
+def cmd_reset(o):
+    script = chapter_script(o.chapter, "reset")
+    if not script.exists():
+        sys.exit(f"第{o.chapter}章には、自動で消すものがありません。本文の「後片付け」を見てください。")
+    print(f"第{o.chapter}章で作った次のものを消します。")
+    if subprocess.call(["bash", str(script), "--list"], cwd=ROOT):
+        return 1
+    if not o.yes:
+        try:
+            answer = input("続けるには yes と入力してください：")
+        except EOFError:
+            answer = ""
+        if answer.strip() != "yes":
+            print("何も消していません。")
+            return 1
+    return subprocess.call(["bash", str(script)], cwd=ROOT)
+
+
+def cmd_logs(o):
+    c = one_cluster(o.cluster)
+    selector = PARTS[o.part][0]
+    pods = labelled(items(c, "pods"), selector)
+    if not pods:
+        sys.exit(f"{c} に {o.part} の Pod がありません。")
+    for p in pods:
+        m = p["metadata"]
+        print(f"== {m['namespace']}/{m['name']} ==", flush=True)
+        subprocess.call(["kubectl", "--context", f"kind-{c}", "-n", m["namespace"], "logs", m["name"], "--all-containers", "--tail=200"])
+    return 0
+
+
+def cmd_ui(o):
+    c = one_cluster(o.cluster)
+    _, selector, port, path = PARTS[o.part]
+    svc = [s for s in labelled(items(c, "services"), selector) if port in [p["port"] for p in s["spec"].get("ports", [])]]
+    if not svc:
+        sys.exit(f"{c} に {o.part} の画面がありません。")
+    m = svc[0]["metadata"]
+    print(f"http://localhost:{o.port or port}{path}　（Ctrl+C で終わる）", flush=True)
+    try:
+        return subprocess.call(["kubectl", "--context", f"kind-{c}", "-n", m["namespace"], "port-forward", f"svc/{m['name']}", f"{o.port or port}:{port}"])
+    except KeyboardInterrupt:
+        return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="labctl", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage=argparse.SUPPRESS)
+    sub = ap.add_subparsers(dest="command", metavar="", help=argparse.SUPPRESS)
+
+    def add(name, func, cluster=False):
+        p = sub.add_parser(name, prog=f"labctl {name}")
+        p.set_defaults(func=func)
+        if cluster:
+            p.add_argument("--cluster", help="クラスターの名前（既定は shiosai-a か、一つだけあるもの）")
+        return p
+
+    add("doctor", cmd_doctor, True).add_argument("--host", action="store_true", help="端末だけを調べる")
+    add("status", cmd_status, True)
+    add("versions", cmd_versions, True)
+    add("data", cmd_data).add_argument("scale", choices=("small", "medium", "large"))
+    add("check", cmd_check).add_argument("chapter", type=int, metavar="章")
+    p = add("reset", cmd_reset)
+    p.add_argument("chapter", type=int, metavar="章")
+    p.add_argument("--yes", action="store_true", help="確認の入力を省く")
+    add("logs", cmd_logs, True).add_argument("part", choices=PARTS)
+    p = add("ui", cmd_ui, True)
+    p.add_argument("part", choices=[k for k, v in PARTS.items() if v[2]])
+    p.add_argument("--port", type=int, help="この端末で使うポート（既定は部品と同じ）")
+    o = ap.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)  # 途中で呼ぶコマンドの出力と順番が入れ替わらないようにする
+    if not o.command:
+        ap.print_help()
+        return 0
+    try:
+        return o.func(o)
+    except RuntimeError as e:
+        sys.exit(f"失敗しました：{e}")
+    except BrokenPipeError:  # 「| head」などで読む側が先に閉じたとき
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

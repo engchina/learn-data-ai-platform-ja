@@ -1,0 +1,640 @@
+{
+ "uid": "cost",
+ "title": "費用（一か月の円、仮の単価）",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "1m",
+ "editable": false,
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "tags": [
+  "shiosai"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "1. いくらかかり、どこまで割り振れたか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "title": "全体",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_month_yen)",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "title": "部署に割り振れた分",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 5,
+    "y": 1,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_month_yen{team!~\"空き|共通|持ち主がない\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "title": "共通の部品",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 1,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_month_yen{team=\"共通\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "yellow"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 5,
+   "title": "空き",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 1,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_month_yen{team=\"空き\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "orange"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 6,
+   "title": "持ち主がない",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_month_yen{team=\"持ち主がない\"})",
+     "legendFormat": "",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 7,
+   "type": "row",
+   "title": "2. だれが、何に使っているか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 8,
+   "title": "部署ごと（円）",
+   "type": "bargauge",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sort_desc(sum by (team) (cost_month_yen{team!~\"空き|共通|持ち主がない\"}))",
+     "legendFormat": "{{team}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "color",
+    "showUnfilled": false,
+    "namePlacement": "left",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 9,
+   "title": "データセットごと、高い順に 8 本（円）",
+   "type": "bargauge",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 6,
+    "w": 12,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(8, sum by (dataset) (cost_month_yen{team!~\"空き|共通|持ち主がない\"}))",
+     "legendFormat": "{{dataset}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {},
+     "decimals": 0
+    }
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "valueMode": "color",
+    "showUnfilled": false,
+    "namePlacement": "left",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "3. 予約したうち、どれだけ使っているか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 11,
+   "title": "CPU（コア）",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_pod_requested{resource=\"cpu\"})",
+     "legendFormat": "予約",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(cost_pod_used{resource=\"cpu\"})",
+     "legendFormat": "使った量",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "title": "メモリー（GB）",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 14,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(cost_pod_requested{resource=\"memory\"})",
+     "legendFormat": "予約",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(cost_pod_used{resource=\"memory\"})",
+     "legendFormat": "使った量",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

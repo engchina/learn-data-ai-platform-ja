@@ -1,0 +1,51 @@
+# 第49章：直近の流通総額を足し続けるジョブ
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: gmv-live
+spec:
+  image: shiosai-gmv:1
+  flinkVersion: v2_2
+  serviceAccount: flink
+  job:
+    jarURI: local:///opt/flink/usrlib/gmv-live.jar
+    entryClass: shiosai.live.GmvLiveJob
+    args: [/sql/gmv-live.sql]
+    parallelism: 1
+    upgradeMode: savepoint
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+    execution.checkpointing.interval: 10s
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    execution.checkpointing.savepoint-dir: s3://shiosai-flink/savepoints
+    high-availability.type: kubernetes
+    high-availability.storageDir: s3://shiosai-flink/ha
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+    metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    metrics.reporter.prom.port: "9249"
+  jobManager: {resource: {cpu: 0.5, memory: 1536m}}
+  taskManager: {resource: {cpu: 1, memory: 2048m}}
+  podTemplate:
+    metadata:
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "9249", shiosai/sql: "@SUM@"}
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - {name: OTEL_SERVICE_NAME, value: gmv-live}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoring:4318"}
+            - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf}
+            - {name: OTEL_METRICS_EXPORTER, value: none}      # 指標は、Flink のものを使う
+            - {name: OTEL_LOGS_EXPORTER, value: none}
+            - {name: OTEL_BSP_SCHEDULE_DELAY, value: "1000"}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+          volumeMounts:
+            - {name: sql, mountPath: /sql}
+            - {name: kafka-user, mountPath: /users/flink}
+      volumes:
+        - {name: sql, configMap: {name: gmv-live-sql}}
+        - {name: kafka-user, secret: {secretName: flink}}

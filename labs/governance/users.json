@@ -1,0 +1,13 @@
+{
+  "users": {
+    "analyst": {"role": "分析"},
+    "support": {"role": "問合せ", "prefectures": ["大阪府", "兵庫県"]},
+    "accountant": {"role": "経理"}
+  },
+  "roles": {
+    "分析": {"purposes": ["analysis"],
+             "schemas": ["market", "mart", "internal"]},
+    "問合せ": {"purposes": ["inquiry"], "schemas": ["market", "internal"]},
+    "経理": {"purposes": ["accounting"], "schemas": ["mart"]}
+  }
+}

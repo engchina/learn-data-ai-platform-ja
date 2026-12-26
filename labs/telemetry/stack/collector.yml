@@ -1,0 +1,38 @@
+# OpenTelemetry Collector の設定（第49章）
+receivers:
+  otlp:
+    protocols:
+      http: {endpoint: 0.0.0.0:4318}
+processors:
+  memory_limiter: {check_interval: 1s, limit_mib: 300}
+  # 注文の指標は、分類だけで分ける。ほかの種類は、足し合わせて消す（Step 3 で使う）
+  metricstransform/orders:
+    transforms:
+      - include: shiosai.orders
+        action: update
+        operations: [{action: aggregate_labels, label_set: [category], aggregation_type: sum}]
+connectors:
+  # トレースから、回数と時間の指標を作る。例として、トレースの番号も付ける
+  span_metrics:
+    histogram: {explicit: {buckets: [5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 5s]}}
+    exemplars: {enabled: true}
+exporters:
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+    sending_queue: {batch: {enabled: true}}       # まとめて送る
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+    sending_queue: {batch: {enabled: true}}
+  prometheus: {endpoint: 0.0.0.0:8889, enable_open_metrics: true, metric_expiration: 1m}
+extensions:
+  health_check: {endpoint: 0.0.0.0:13133}
+service:
+  extensions: [health_check]
+  telemetry:          # コレクター自身の指標も、同じ入口に送る
+    metrics:
+      readers:
+        - periodic: {interval: 15000, exporter: {otlp: {protocol: http/protobuf, endpoint: "http://localhost:4318"}}}
+  pipelines:
+    traces: {receivers: [otlp], processors: [memory_limiter], exporters: [otlp_http/tempo, span_metrics]}
+    logs: {receivers: [otlp], processors: [memory_limiter], exporters: [otlp_http/loki]}
+    metrics: {receivers: [otlp, span_metrics], processors: [memory_limiter], exporters: [prometheus]}

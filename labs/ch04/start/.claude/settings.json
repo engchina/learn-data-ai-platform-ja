@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/data/**)",
+      "Edit(/SPEC.md)"
+    ]
+  }
+}

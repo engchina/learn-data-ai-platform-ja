@@ -1,0 +1,59 @@
+# 第48章：回答を作るモデル。llama.cpp のサーバーを、CPU で動かす
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: llm-model}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: llm}
+spec:
+  selector: {app: llm}
+  ports: [{port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: llm}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: llm}}
+  template:
+    metadata: {labels: {app: llm}}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: model, persistentVolumeClaim: {claimName: llm-model}}
+      initContainers:
+        - name: download                  # 初めの一回だけ、2.5GB を取得して、中身を確かめる
+          image: shiosai-rag:1
+          securityContext: {runAsUser: 0}
+          env:
+            - name: URL
+              value: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+            - name: SHA256
+              value: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+          command:
+            - python
+            - -c
+            - |
+              import hashlib, os, urllib.request
+              path = "/models/model.gguf"
+              if not os.path.exists(path):
+                  urllib.request.urlretrieve(os.environ["URL"], path + ".part")
+                  with open(path + ".part", "rb") as f:
+                      assert hashlib.file_digest(f, "sha256").hexdigest() == os.environ["SHA256"]
+                  os.rename(path + ".part", path)
+          volumeMounts: [{name: model, mountPath: /models}]
+      containers:
+        - name: llama
+          image: ghcr.io/ggml-org/llama.cpp:server-b13709
+          args: [-m, /models/model.gguf, --host, 0.0.0.0, -c, "8192", -np, "2", -t, "4", --reasoning, "off"]
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            requests: {cpu: "2", memory: 3Gi}
+            limits: {cpu: "4", memory: 5Gi}
+          volumeMounts: [{name: model, mountPath: /models, readOnly: true}]

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="560" fill="#fff"/>
+  <text x="30" y="40" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">注文の道</text>
+  <rect x="30" y="60" width="140" height="80" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="100.0" y="94.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">shop</text>
+  <text x="100.0" y="118.5" font-size="15" text-anchor="middle" fill="#2b2b2b">受付</text>
+  <rect x="235" y="60" width="150" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="310.0" y="94.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">orders-live</text>
+  <text x="310.0" y="118.5" font-size="15" text-anchor="middle" fill="#2b2b2b">Kafka</text>
+  <rect x="450" y="60" width="130" height="80" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="515.0" y="94.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">gmv-live</text>
+  <text x="515.0" y="118.5" font-size="15" text-anchor="middle" fill="#2b2b2b">Flink</text>
+  <rect x="645" y="60" width="130" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="710.0" y="94.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">gmv-live</text>
+  <text x="710.0" y="118.5" font-size="15" text-anchor="middle" fill="#2b2b2b">Kafka</text>
+  <rect x="840" y="60" width="130" height="80" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="905.0" y="94.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">gmv-view</text>
+  <text x="905.0" y="118.5" font-size="15" text-anchor="middle" fill="#2b2b2b">表示</text>
+  <path d="M170,100 L233,100" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M385,100 L448,100" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M580,100 L643,100" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M775,100 L838,100" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <text x="308" y="170" font-size="15.5" font-weight="bold" text-anchor="middle" fill="#c0392b">ヘッダー traceparent で、トレースの番号を渡す</text>
+  <text x="116" y="235" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">観測の道</text>
+  <path d="M100,140 L100,248" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <path d="M515,140 L515,248" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <path d="M905,140 L905,248" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#k)"/>
+  <rect x="30" y="250" width="940" height="80" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="500.0" y="284.3" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">otel-collector</text>
+  <text x="500.0" y="308.6" font-size="15.5" text-anchor="middle" fill="#2b2b2b">受け取り、まとめ、分ける。トレースから、回数と時間の指標も作る</text>
+  <rect x="30" y="385" width="270" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="165.0" y="418.1" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Tempo</text>
+  <text x="165.0" y="441.3" font-size="14.5" text-anchor="middle" fill="#2b2b2b">トレース</text>
+  <path d="M165,330 L165,383" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="365" y="385" width="270" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="500.0" y="418.1" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Prometheus</text>
+  <text x="500.0" y="441.3" font-size="14.5" text-anchor="middle" fill="#2b2b2b">指標。例に、トレースの番号を付ける</text>
+  <path d="M500,330 L500,383" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="700" y="385" width="270" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="835.0" y="418.1" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Loki</text>
+  <text x="835.0" y="441.3" font-size="14.5" text-anchor="middle" fill="#2b2b2b">ログ。トレースの番号を付ける</text>
+  <path d="M835,330 L835,383" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="30" y="500" width="940" height="44" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="500.0" y="527.4" font-size="16.5" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Grafana「注文の道筋」：指標の点 → トレース → 同じ番号のログ</text>
+  <path d="M165,461 L165,498" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M500,461 L500,498" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M835,461 L835,498" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+</svg>

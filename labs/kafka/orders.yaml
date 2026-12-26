@@ -1,0 +1,40 @@
+# 第20章：注文のイベントのトピックと、その利用者
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: orders-events
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  partitions: 6                 # 後から増やすと、注文の行き先が変わる
+  replicas: 3
+  config:
+    min.insync.replicas: 2
+    retention.ms: 2592000000    # 30 日。お金の記録なので、やり直せる幅を長く取る
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: orders-writer
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: orders-events, patternType: literal}
+        operations: [Describe, Write]
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: orders-reader
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: orders-events, patternType: literal}
+        operations: [Describe, Read]
+      - resource: {type: group, name: orders-, patternType: prefix}
+        operations: [Read]

@@ -1,0 +1,14 @@
+# Polaris：内容を PostgreSQL に保存し、RustFS にはアクセスキー polaris で触る
+image:
+  tag: "1.9.1"          # チャート 1.9.1 の既定は 1.9.0 のまま
+persistence:
+  type: relational-jdbc
+  relationalJdbc:
+    secret: {name: polaris-db}
+storage:
+  secret:
+    name: rustfs-polaris
+    awsAccessKeyId: access
+    awsSecretAccessKey: secret
+extraEnv:
+  - {name: AWS_REGION, value: us-east-1}

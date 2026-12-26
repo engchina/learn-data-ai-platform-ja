@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- 何も付けずに /shiosai と書いたときに使うファイルシステム -->
+  <property><name>fs.defaultFS</name><value>hdfs://nn1:8020</value></property>
+  <!-- 画面からファイルを見るときの利用者 -->
+  <property><name>hadoop.http.staticuser.user</name><value>hadoop</value></property>
+</configuration>

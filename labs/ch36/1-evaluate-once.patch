@@ -1,0 +1,83 @@
+diff --git a/airflow-core/docs/administration-and-deployment/priority-weight.rst b/airflow-core/docs/administration-and-deployment/priority-weight.rst
+index 90e4c0b5..ad928059 100644
+--- a/airflow-core/docs/administration-and-deployment/priority-weight.rst
++++ b/airflow-core/docs/administration-and-deployment/priority-weight.rst
+@@ -96,6 +96,10 @@ To check if the custom priority weight strategy is already available in Airflow,
+     :end-before: [END example_custom_weight_dag]
+ 
+ 
++Airflow calls ``get_weight`` once when it creates the task instance, and again when it schedules a retry or when
++the task instance is cleared. The result is stored with the task instance and is not updated while the task waits
++to be queued, so a strategy that reads the current time does not raise the priority of a task that is already waiting.
++
+ After the Dag is running, you can check the ``priority_weight`` parameter on the task to verify that it is using
+ the custom priority strategy rule.
+ 
+diff --git a/airflow-core/src/airflow/models/taskinstance.py b/airflow-core/src/airflow/models/taskinstance.py
+index ce7eb1a1..ee58c033 100644
+--- a/airflow-core/src/airflow/models/taskinstance.py
++++ b/airflow-core/src/airflow/models/taskinstance.py
+@@ -1546,18 +1546,14 @@ class TaskInstance(Base, LoggingMixin, BaseWorkload):
+         :meta private:
+         """
+         region_index = _resolve_stored_index(map_index, region_index)
+-        weight_rule = task.weight_rule
+-        if not hasattr(weight_rule, "get_weight"):
+-            weight_rule = validate_and_load_priority_weight_strategy(weight_rule)
+-        priority_weight = weight_rule.get_weight(
+-            TaskInstance(
+-                task=task,
+-                run_id=run_id,
+-                region_index=region_index,
+-                region_id=region_id,
+-                dag_version_id=dag_version_id,
+-            )
+-        )
++        # The constructor evaluates the weight rule.
++        priority_weight = TaskInstance(
++            task=task,
++            run_id=run_id,
++            region_index=region_index,
++            region_id=region_id,
++            dag_version_id=dag_version_id,
++        ).priority_weight
+         context_carrier = new_task_run_carrier(dag_run.context_carrier)
+ 
+         return {
+diff --git a/airflow-core/tests/unit/models/test_taskinstance.py b/airflow-core/tests/unit/models/test_taskinstance.py
+index 7d2c890e..db8f758a 100644
+--- a/airflow-core/tests/unit/models/test_taskinstance.py
++++ b/airflow-core/tests/unit/models/test_taskinstance.py
+@@ -133,6 +133,7 @@ from airflow.serialization.definitions.baseoperator import SerializedBaseOperato
+ from airflow.serialization.definitions.dag import SerializedDAG
+ from airflow.serialization.encoders import encode_deadline_reference, ensure_serialized_asset
+ from airflow.serialization.serialized_objects import OperatorSerialization, create_scheduler_operator
++from airflow.task.priority_strategy import _DownstreamPriorityWeightStrategy
+ from airflow.ti_deps.dep_context import DepContext
+ from airflow.ti_deps.dependencies_deps import REQUEUEABLE_DEPS, RUNNING_DEPS
+ from airflow.ti_deps.dependencies_states import RUNNABLE_STATES
+@@ -6806,6 +6807,24 @@ def test_insert_mapping_carries_is_stub(dag_maker, session, is_stub):
+     assert mapping["is_stub"] is is_stub
+ 
+ 
++@pytest.mark.db_test
++@mock.patch.object(_DownstreamPriorityWeightStrategy, "get_weight", autospec=True, return_value=7)
++def test_insert_mapping_evaluates_priority_weight_once(mock_get_weight, dag_maker, session):
++    with dag_maker("test_insert_mapping_priority_weight"):
++        EmptyOperator(task_id="t1")
++    session.flush()
++
++    mapping = TaskInstance.insert_mapping(
++        run_id="test_run",
++        task=create_scheduler_operator(dag_maker.dag.get_task("t1")),
++        dag_version_id=None,
++        dag_run=mock.MagicMock(spec=DagRun, context_carrier=new_dagrun_trace_carrier()),
++    )
++
++    assert mapping["priority_weight"] == 7
++    mock_get_weight.assert_called_once()
++
++
+ @pytest.mark.db_test
+ def test_insert_mapping_includes_context_carrier(dag_maker, session):
+     """insert_mapping should include a context_carrier with a traceparent derived from the dag run."""

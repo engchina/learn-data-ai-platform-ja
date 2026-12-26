@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- 第8章の最初の状態：キューは default 一つだけ -->
+  <property><name>yarn.scheduler.capacity.root.queues</name><value>default</value></property>
+  <property><name>yarn.scheduler.capacity.root.default.capacity</name><value>100</value></property>
+  <property><name>yarn.scheduler.capacity.maximum-am-resource-percent</name><value>0.3</value></property>
+  <!-- メモリーだけでなく、CPU も数えて割り当てる -->
+  <property>
+    <name>yarn.scheduler.capacity.resource-calculator</name>
+    <value>org.apache.hadoop.yarn.util.resource.DominantResourceCalculator</value>
+  </property>
+</configuration>

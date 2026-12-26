@@ -1,0 +1,18 @@
+# 第50章：満杯になっていくディスクの代わり。256MiB の置き場所に、書き続ける
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: spool}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: spool}}
+  template:
+    metadata: {labels: {app: spool}, annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8000"}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [python, -u, fill.py]
+          resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 512Mi}}
+          volumeMounts: [{name: spool, mountPath: /spool}]
+      volumes: [{name: spool, emptyDir: {medium: Memory, sizeLimit: 256Mi}}]

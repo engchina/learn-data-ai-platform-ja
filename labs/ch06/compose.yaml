@@ -1,0 +1,47 @@
+# 第6章：NameNode 1 台、DataNode 3 台、操作に使う client
+name: shiosai-hdfs
+x-node: &node
+  build: ../hadoop
+  image: shiosai-hadoop:3.4.3
+  environment: { HADOOP_HEAPSIZE_MAX: 512m, TZ: Asia/Tokyo }
+  mem_limit: 1g
+x-conf:   # 設定の二つのファイルを、全ノードに同じ場所で見せる
+  - &conf-core ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+  - &conf-hdfs ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+services:
+  nn1:
+    <<: *node
+    container_name: shiosai-nn1
+    hostname: nn1
+    command: hdfs namenode
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: [*conf-core, *conf-hdfs, "nn1:/data"]
+  dn1:
+    <<: *node
+    container_name: shiosai-dn1
+    hostname: dn1
+    command: hdfs datanode
+    volumes: [*conf-core, *conf-hdfs, "dn1:/data"]
+  dn2:
+    <<: *node
+    container_name: shiosai-dn2
+    hostname: dn2
+    command: hdfs datanode
+    volumes: [*conf-core, *conf-hdfs, "dn2:/data"]
+  dn3:
+    <<: *node
+    container_name: shiosai-dn3
+    hostname: dn3
+    command: hdfs datanode
+    volumes: [*conf-core, *conf-hdfs, "dn3:/data"]
+  client:
+    <<: *node
+    container_name: shiosai-client
+    hostname: client
+    command: sleep infinity
+    volumes: [*conf-core, *conf-hdfs, "../../data/out:/out:ro"]
+volumes:
+  nn1: { name: shiosai-hdfs-nn1 }
+  dn1: { name: shiosai-hdfs-dn1 }
+  dn2: { name: shiosai-hdfs-dn2 }
+  dn3: { name: shiosai-hdfs-dn3 }

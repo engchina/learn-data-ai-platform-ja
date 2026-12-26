@@ -1,0 +1,13 @@
+{
+  "catalog": "shiosai",
+  "namespaces": ["market", "internal"],
+  "roles": {
+    "writer": {"*": ["CATALOG_MANAGE_CONTENT"]},
+    "reader": {
+      "*": ["NAMESPACE_LIST"],
+      "market": ["NAMESPACE_READ_PROPERTIES", "TABLE_LIST",
+                 "TABLE_READ_PROPERTIES", "TABLE_READ_DATA"]
+    }
+  },
+  "users": {"spark": "writer", "viewer": "reader", "flink": "writer"}
+}

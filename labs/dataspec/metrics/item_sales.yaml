@@ -1,0 +1,10 @@
+name: item_sales
+label: 商品の売上
+owner: 分析
+unit: 円
+description: 取り消されていない注文の、商品だけの金額。送料と税は含まない
+source: orders
+join: {listings: listing_id}
+where: ["status <> 'cancelled'"]
+value: {sum: item_amount}
+axes: [day, category]

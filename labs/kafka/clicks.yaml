@@ -1,0 +1,12 @@
+# 第19章：クリックのトピック
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: clicks
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    retention.ms: 604800000       # 7 日
+    min.insync.replicas: 2

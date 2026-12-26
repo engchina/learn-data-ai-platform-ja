@@ -1,0 +1,9 @@
+# 第55章：何もない状態から組み立てる、もう一つのクラスター shiosai-c。形は shiosai-a（第2章）と同じ
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: shiosai-c
+nodes:
+  - role: control-plane
+  - {role: worker, labels: {topology.kubernetes.io/zone: zone-1}}
+  - {role: worker, labels: {topology.kubernetes.io/zone: zone-2}}
+  - {role: worker, labels: {topology.kubernetes.io/zone: zone-3}}

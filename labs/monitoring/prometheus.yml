@@ -1,0 +1,59 @@
+global:
+  scrape_interval: 15s
+# 規則と、知らせる先（第50章）。規則の置き場所が空なら、何もしない
+rule_files: [/etc/prometheus-rules/*.yml]
+alerting:
+  alertmanagers: [{static_configs: [{targets: ["alertmanager:9093"]}]}]
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{targets: ["localhost:9090"]}]
+
+  # 名前の決まっている相手は、直接書く
+  - job_name: hdfs-namenode
+    metrics_path: /prom
+    static_configs: [{targets: ["nn1:9870", "nn2:9870"]}]
+    metric_relabel_configs:
+      # 書くたびに変わる値がラベルに入っている。残すと、系列が増え続ける
+      - {regex: totalsynctimes|enabledecpolicies, action: labeldrop}
+  - job_name: hdfs-datanode
+    metrics_path: /prom
+    static_configs: [{targets: ["dn1:9864", "dn2:9864", "dn3:9864"]}]
+  - job_name: yarn
+    metrics_path: /prom
+    static_configs: [{targets: ["rm:8088"]}]
+  - job_name: yunikorn
+    metrics_path: /ws/v1/metrics
+    static_configs: [{targets: ["yunikorn-service.yunikorn:9080"]}]
+  - job_name: kube-state-metrics
+    static_configs: [{targets: ["kube-state-metrics:8080"]}]
+  - job_name: node
+    static_configs: [{targets: ["node-exporter:9100"]}]
+
+  # 現れて消える Pod は、注釈 prometheus.io/scrape: "true" で見つける
+  - job_name: pods
+    scrape_interval: 5s
+    kubernetes_sd_configs: [{role: pod}]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        regex: "true"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_phase]
+        regex: Running
+        action: keep
+      # 集める URL は、注釈の path と port から作る
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        regex: (.+)
+        target_label: __metrics_path__
+      - source_labels:
+          - __meta_kubernetes_pod_ip
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+        regex: (.+);(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      # Pod の名前と名前空間を、ラベルとして残す
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: instance

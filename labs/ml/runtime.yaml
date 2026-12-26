@@ -1,0 +1,40 @@
+# 学習ジョブのひな形（第44章）。基盤の担当が用意し、使う人は名前で選ぶ
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainingRuntime
+metadata:
+  name: shiosai-torch
+  labels: {trainer.kubeflow.org/framework: torch}
+spec:
+  mlPolicy:
+    numNodes: 2                    # Pod の数。ジョブごとに変えられる
+    torch: {}                      # torchrun に渡す番号と宛先を、Pod に入れる
+  template:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      replicatedJobs:
+        - name: node
+          template:
+            metadata:
+              labels: {trainer.kubeflow.org/trainjob-ancestor-step: trainer}
+            spec:
+              backoffLimit: 2
+              template:
+                spec:
+                  automountServiceAccountToken: false
+                  volumes: [{name: code, configMap: {name: ml-code}}]
+                  containers:
+                    - name: node
+                      image: shiosai-ml:1
+                      volumeMounts: [{name: code, mountPath: /app}]
+                      env:
+                        - name: MLFLOW_TRACKING_URI
+                          value: http://mlflow:5000
+                        - name: S3_ACCESS
+                          valueFrom:
+                            secretKeyRef: {name: rustfs-mlops, key: access}
+                        - name: S3_SECRET
+                          valueFrom:
+                            secretKeyRef: {name: rustfs-mlops, key: secret}
+                      resources:
+                        requests: {cpu: "1", memory: 1Gi}
+                        limits: {cpu: "1", memory: 1536Mi}

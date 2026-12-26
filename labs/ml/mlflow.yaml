@@ -1,0 +1,86 @@
+# 実験の記録を集める MLflow（第43章）。条件と点は PostgreSQL、モデルは RustFS に置く
+apiVersion: v1
+kind: Service
+metadata: {name: mlflow-db}
+spec:
+  selector: {app: mlflow-db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: mlflow-db}
+spec:
+  serviceName: mlflow-db
+  selector: {matchLabels: {app: mlflow-db}}
+  template:
+    metadata: {labels: {app: mlflow-db}}
+    spec:
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      containers:
+        - name: postgres
+          image: postgres:18.7
+          env:
+            - {name: POSTGRES_DB, value: mlflow}
+            - {name: POSTGRES_USER, value: mlflow}
+            - {name: PGDATA, value: /var/lib/postgresql/data/18}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: mlflow-db, key: password}}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, mlflow, -d, mlflow]}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mlflow}
+spec:
+  selector: {app: mlflow}
+  ports: [{port: 5000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mlflow}
+spec:
+  selector: {matchLabels: {app: mlflow}}
+  template:
+    metadata: {labels: {app: mlflow}}
+    spec:
+      automountServiceAccountToken: false
+      # Service の mlflow があると、Pod に MLFLOW_PORT=tcp://… が入り、サーバーが起動しない
+      enableServiceLinks: false
+      containers:
+        - name: mlflow
+          image: shiosai-ml:1
+          args:
+            - mlflow
+            - server
+            - --host=0.0.0.0
+            - --workers=1
+            - --artifacts-destination=s3://shiosai-ml/mlflow
+            - --allowed-hosts=mlflow:5000,mlflow.ml:5000,localhost:*
+          env:
+            - name: MLFLOW_BACKEND_STORE_URI
+              valueFrom: {secretKeyRef: {name: mlflow-db, key: uri}}
+            # 生成 AI の評価などを裏で動かす機能。本書では使わないので止め、メモリーを減らす
+            - {name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false"}
+            - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://rustfs-svc.lakehouse:9000"}
+            - {name: AWS_DEFAULT_REGION, value: us-east-1}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-mlops, key: access}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-mlops, key: secret}}
+          ports: [{containerPort: 5000}]
+          readinessProbe:
+            httpGet: {path: /health, port: 5000, httpHeaders: [{name: Host, value: "localhost:5000"}]}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 1536Mi}

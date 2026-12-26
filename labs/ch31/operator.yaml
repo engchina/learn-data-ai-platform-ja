@@ -1,0 +1,56 @@
+# 第31章：自作のオペレーター pipeline-operator。二つ動かし、働くのは一つ（もう一つは控え）
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: pipeline-operator, namespace: streaming}
+---
+# 触ってよいものだけを書く。名前空間 streaming の、宣言、ジョブ、SQL
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pipeline-operator, namespace: streaming}
+rules:
+  - {apiGroups: [shiosai.example], resources: [streampipelines, streampipelines/status, streampipelines/finalizers], verbs: [get, list, watch, update, patch]}
+  - {apiGroups: [flink.apache.org], resources: [flinkdeployments], verbs: [get, list, watch, create, update, patch]}
+  - {apiGroups: [""], resources: [configmaps], verbs: [get, list, watch, create, update, patch]}
+  - {apiGroups: [coordination.k8s.io], resources: [leases], verbs: [get, create, update, patch]}
+  - {apiGroups: ["", events.k8s.io], resources: [events], verbs: [create, patch]}
+---
+# 名前空間 kafka では、トピックだけ。消す権限は、渡さない
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pipeline-operator, namespace: kafka}
+rules:
+  - {apiGroups: [kafka.strimzi.io], resources: [kafkatopics], verbs: [get, list, watch, create, update, patch]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: pipeline-operator, namespace: streaming}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pipeline-operator}
+subjects: [{kind: ServiceAccount, name: pipeline-operator, namespace: streaming}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: pipeline-operator, namespace: kafka}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pipeline-operator}
+subjects: [{kind: ServiceAccount, name: pipeline-operator, namespace: streaming}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pipeline-operator, namespace: streaming}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: pipeline-operator}}
+  template:
+    metadata: {labels: {app: pipeline-operator}}
+    spec:
+      serviceAccountName: pipeline-operator
+      topologySpreadConstraints:
+        - {maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway,
+           labelSelector: {matchLabels: {app: pipeline-operator}}}
+      containers:
+        - name: operator
+          image: shiosai-pipeline-operator:1
+          env:
+            - {name: WATCH_NAMESPACE, value: streaming}
+            - {name: KAFKA_NAMESPACE, value: kafka}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 256Mi}, limits: {memory: 512Mi}}

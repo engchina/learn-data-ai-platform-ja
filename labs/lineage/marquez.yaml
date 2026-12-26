@@ -1,0 +1,100 @@
+# 関係を集めて見せる Marquez と、その内容を保存する PostgreSQL（演習用に 1 台ずつ）
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: marquez}
+data:
+  # イメージに入っている設定は、DB のパスワードが決め打ちなので、置き換える
+  marquez.yml: |
+    server:
+      applicationConnectors: [{type: http, port: 5000}]
+      adminConnectors: [{type: http, port: 5001}]
+    db:
+      driverClass: org.postgresql.Driver
+      url: jdbc:postgresql://marquez-db:5432/marquez
+      user: marquez
+      password: ${POSTGRES_PASSWORD}
+    migrateOnStartup: true
+    search: {enabled: false}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: marquez-db}
+spec:
+  selector: {app: marquez-db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: marquez-db}
+spec:
+  serviceName: marquez-db
+  selector: {matchLabels: {app: marquez-db}}
+  template:
+    metadata: {labels: {app: marquez-db}}
+    spec:
+      securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      containers:
+        - name: postgres
+          image: postgres:18.7
+          env:
+            - {name: POSTGRES_DB, value: marquez}
+            - {name: POSTGRES_USER, value: marquez}
+            - {name: PGDATA, value: /var/lib/postgresql/data/18}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: marquez-db, key: password}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -U, marquez, -d, marquez]}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: marquez}
+spec:
+  selector: {app: marquez}
+  ports: [{name: api, port: 5000}, {name: web, port: 3000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: marquez}
+spec:
+  selector: {matchLabels: {app: marquez}}
+  template:
+    metadata: {labels: {app: marquez}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false       # MARQUEZ_PORT などの環境変数を、Kubernetes に上書きさせない
+      containers:
+        - name: api
+          image: marquezproject/marquez:0.51.1
+          env:
+            - {name: MARQUEZ_CONFIG, value: /etc/marquez/marquez.yml}
+            - {name: JAVA_OPTS, value: -Xmx512m}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: marquez-db, key: password}}
+          ports: [{containerPort: 5000}]
+          readinessProbe: {httpGet: {path: /api/v1/namespaces, port: 5000}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          volumeMounts: [{name: config, mountPath: /etc/marquez}]
+        - name: web
+          image: marquezproject/marquez-web:0.51.1
+          env:
+            - {name: MARQUEZ_HOST, value: localhost}
+            - {name: MARQUEZ_PORT, value: "5000"}
+            - {name: WEB_PORT, value: "3000"}
+          ports: [{containerPort: 3000}]
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+      volumes: [{name: config, configMap: {name: marquez}}]

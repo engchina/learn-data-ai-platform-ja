@@ -1,0 +1,20 @@
+# 第30章：Fluss が、係の一覧と表の定義を置く所。試しなので 1 台
+apiVersion: v1
+kind: Service
+metadata: {name: zookeeper}
+spec: {selector: {app: zookeeper}, ports: [{port: 2181}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: zookeeper}
+spec:
+  selector: {matchLabels: {app: zookeeper}}
+  template:
+    metadata: {labels: {app: zookeeper}}
+    spec:
+      containers:
+        - name: zookeeper
+          image: zookeeper:3.9.7-jre-17
+          ports: [{containerPort: 2181}]
+          readinessProbe: {tcpSocket: {port: 2181}}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 512Mi}}

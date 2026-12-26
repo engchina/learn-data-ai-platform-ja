@@ -1,0 +1,45 @@
+# 第48章：出品の変更のトピックと、その利用者
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: listings-changes
+  namespace: kafka
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    min.insync.replicas: 2
+    retention.ms: 604800000     # 7 日
+---
+# 出品のサービスの役。書くことだけができる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: listings-writer
+  namespace: kafka
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: listings-changes, patternType: literal}
+        operations: [Describe, Write]
+---
+# 索引のサービス。読むことと、rag- で始まる名前で位置を残すことができる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: listings-reader
+  namespace: kafka
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: listings-changes, patternType: literal}
+        operations: [Describe, Read]
+      - resource: {type: group, name: rag-, patternType: prefix}
+        operations: [Read]

@@ -1,0 +1,8 @@
+name: sales_target
+owner: 営業
+description: 先月の達成の割合から決める、今月の目標
+source: sales_progress
+partition: month
+columns:
+  month:  {key: month}
+  target: {sum: progress}

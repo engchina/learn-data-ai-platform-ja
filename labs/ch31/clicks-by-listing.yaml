@@ -1,0 +1,18 @@
+# 第31章：商品ごとに、見られた回数と、かごに入った回数を出し続ける
+apiVersion: shiosai.example/v1
+kind: StreamPipeline
+metadata: {name: clicks-by-listing, namespace: streaming}
+spec:
+  input:
+    topic: clicks
+    columns: [listing_id BIGINT, type STRING]
+  output:
+    topic: clicks-by-listing
+    key: [listing_id]
+    columns: [listing_id BIGINT, views BIGINT, carts BIGINT, events BIGINT]
+  query: |
+    SELECT listing_id,
+           COUNT(*) FILTER (WHERE type = 'view'),
+           COUNT(*) FILTER (WHERE type = 'cart'),
+           COUNT(*)
+    FROM input GROUP BY listing_id

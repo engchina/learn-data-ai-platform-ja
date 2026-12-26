@@ -1,0 +1,8 @@
+# YuniKorn：キューは、別の ConfigMap（yunikorn-configs）で決める
+embedAdmissionController: false      # Pod を自動で書き換える部品は使わない。使う側が、スケジューラーの名前を書く
+image: {pullPolicy: IfNotPresent}
+web:
+  image: {pullPolicy: IfNotPresent}
+resources:
+  requests: {cpu: 200m, memory: 512Mi}
+  limits: {cpu: "2", memory: 1Gi}

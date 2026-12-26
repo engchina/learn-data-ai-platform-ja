@@ -1,0 +1,11 @@
+# 観測の土台（第17章）。設定を変えたら、もう一度 kubectl apply -k labs/monitoring を実行する
+# 設定のファイルから作る ConfigMap の名前には、中身から作った印が付く。中身が変わると、Pod も新しくなる
+namespace: monitoring
+resources: [prometheus.yaml, kube-state-metrics.yaml, node-exporter.yaml, grafana.yaml]
+configMapGenerator:
+  - name: prometheus-config
+    files: [prometheus.yml]
+  - name: grafana-provisioning
+    files: [datasource.yml, dashboards.yml]
+  - name: grafana-dashboards
+    files: [dashboards/airflow.json, dashboards/cost.json, dashboards/flink.json, dashboards/kafka.json, dashboards/metrics.json, dashboards/models.json, dashboards/order.json, dashboards/platform.json, dashboards/slo.json]

@@ -1,0 +1,25 @@
+# キュー：第8章の YARN と同じく、batch に 12 コアと 24GB の 5 割、analysis に 4 割を保証する
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: yunikorn-configs}
+data:
+  queues.yaml: |
+    partitions:
+      - name: default
+        placementrules:
+          - {name: provided, create: false}   # Pod の印で決める
+        queues:
+          - name: root
+            submitacl: "*"
+            queues:
+              - name: batch
+                resources:
+                  guaranteed: {vcore: 6, memory: 12Gi}
+                  max: {vcore: 12, memory: 24Gi}
+              - name: analysis
+                resources:
+                  guaranteed: {vcore: 4800m, memory: 9Gi}
+                  max: {vcore: 9, memory: 18Gi}
+              - name: small      # Step 3 の実験用
+                resources:
+                  max: {vcore: 4, memory: 8Gi}

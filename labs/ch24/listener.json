@@ -1,0 +1,6 @@
+[{"op": "add", "path": "/spec/kafka/listeners/-", "value": {
+  "name": "site", "port": 9094, "type": "nodeport", "tls": false,
+  "authentication": {"type": "scram-sha-512"},
+  "configuration": {
+    "bootstrap": {"nodePort": 32094},
+    "preferredNodePortAddressType": "Hostname"}}}]

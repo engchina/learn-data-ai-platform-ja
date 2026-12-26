@@ -1,0 +1,38 @@
+# ログの置き場所。一つの Pod で、すべての役を動かす（第49章）
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: loki}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: loki}
+spec:
+  selector: {app: loki}
+  ports: [{name: http, port: 3100}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: loki}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: loki}}
+  template:
+    metadata: {labels: {app: loki}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
+      containers:
+        - name: loki
+          image: grafana/loki:3.7.11
+          args: [-config.file=/etc/loki/loki.yml]
+          readinessProbe: {httpGet: {path: /ready, port: 3100}, periodSeconds: 3}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 768Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/loki}
+            - {name: data, mountPath: /data}
+      volumes:
+        - {name: config, configMap: {name: loki}}
+        - {name: data, persistentVolumeClaim: {claimName: loki}}

@@ -1,0 +1,25 @@
+# 第22章：古いセグメントを、RustFS のバケット shiosai-kafka へ移す設定。kubectl patch で当てる
+spec:
+  kafka:
+    image: shiosai-kafka:4.4.0-tiered
+    template:
+      kafkaContainer:
+        env:
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom: {secretKeyRef: {name: rustfs-kafka, key: access}}
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom: {secretKeyRef: {name: rustfs-kafka, key: secret}}
+    tieredStorage:
+      type: custom
+      remoteStorageManager:
+        className: io.aiven.kafka.tieredstorage.RemoteStorageManager
+        classPath: /opt/kafka/plugins/tiered/core/*:/opt/kafka/plugins/tiered/s3/*
+        config:
+          storage.backend.class: io.aiven.kafka.tieredstorage.storage.s3.S3Storage
+          storage.s3.endpoint.url: http://rustfs-svc.lakehouse:9000
+          storage.s3.bucket.name: shiosai-kafka
+          storage.s3.region: us-east-1
+          storage.s3.path.style.access.enabled: "true"
+          chunk.size: "4194304"          # 4 MB ずつ読む
+    config:
+      rlmm.config.remote.log.metadata.topic.replication.factor: 3

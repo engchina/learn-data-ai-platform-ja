@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <rect x="20" y="24" width="130" height="76" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="85.0" y="56.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">受付 ×2</text>
+  <text x="85.0" y="80.5" font-size="15" text-anchor="middle" fill="#2b2b2b">shop</text>
+  <rect x="200" y="24" width="150" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="275.0" y="56.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Kafka ×3</text>
+  <text x="275.0" y="80.5" font-size="15" text-anchor="middle" fill="#2b2b2b">orders-live</text>
+  <rect x="400" y="24" width="150" height="76" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="475.0" y="56.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Flink</text>
+  <text x="475.0" y="80.5" font-size="15" text-anchor="middle" fill="#2b2b2b">gmv-live</text>
+  <rect x="600" y="24" width="150" height="76" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="675.0" y="56.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">Kafka ×3</text>
+  <text x="675.0" y="80.5" font-size="15" text-anchor="middle" fill="#2b2b2b">gmv-live</text>
+  <rect x="800" y="24" width="180" height="76" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="890.0" y="56.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">画面</text>
+  <text x="890.0" y="80.5" font-size="15" text-anchor="middle" fill="#2b2b2b">gmv-view</text>
+  <path d="M150,62 L198,62" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M350,62 L398,62" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,62 L598,62" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M750,62 L798,62" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <rect x="20" y="132" width="190" height="108" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="115.0" y="180.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">信頼性</text>
+  <text x="115.0" y="204.4" font-size="15" text-anchor="middle" fill="#2b2b2b">壊れても、失わないか</text>
+  <rect x="210" y="132" width="770" height="108" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="232" y="162" font-size="15.5" text-anchor="start" fill="#2b2b2b">同じ障害で失敗した注文</text>
+  <text x="540" y="162" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">1,723 件 → 23 件</text>
+  <text x="962" y="162" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="194" font-size="15.5" text-anchor="start" fill="#2b2b2b">二度数えた注文</text>
+  <text x="540" y="194" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">962 件 → 0 件</text>
+  <text x="962" y="194" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="226" font-size="15.5" text-anchor="start" fill="#2b2b2b">ノードが止まったときの画面</text>
+  <text x="540" y="226" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">3 分以上止まる（残る弱さ）</text>
+  <text x="962" y="226" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <rect x="20" y="256" width="190" height="108" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="115.0" y="304.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">拡張性</text>
+  <text x="115.0" y="328.4" font-size="15" text-anchor="middle" fill="#2b2b2b">増えても、耐えるか</text>
+  <rect x="210" y="256" width="770" height="108" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="232" y="286" font-size="15.5" text-anchor="start" fill="#2b2b2b">売出しの想定の 10 倍</text>
+  <text x="540" y="286" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">1 秒に 400 件で、失敗 0</text>
+  <text x="962" y="286" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="318" font-size="15.5" text-anchor="start" fill="#2b2b2b">それより先</text>
+  <text x="540" y="318" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">1 秒に 800 件で、失敗が出る</text>
+  <text x="962" y="318" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="350" font-size="15.5" text-anchor="start" fill="#2b2b2b">ブローカーを足す</text>
+  <text x="540" y="350" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">止めずに、3 台を 4 台に</text>
+  <text x="962" y="350" font-size="14" text-anchor="end" fill="#2b2b2b">第23章</text>
+  <rect x="20" y="380" width="190" height="108" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="115.0" y="428.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">性能</text>
+  <text x="115.0" y="452.4" font-size="15" text-anchor="middle" fill="#2b2b2b">速いか</text>
+  <rect x="210" y="380" width="770" height="108" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="232" y="410" font-size="15.5" text-anchor="start" fill="#2b2b2b">注文の返事の 99%</text>
+  <text x="540" y="410" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">42 ミリ秒（1 秒に 400 件）</text>
+  <text x="962" y="410" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="442" font-size="15.5" text-anchor="start" fill="#2b2b2b">画面に入るまで</text>
+  <text x="540" y="442" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">全部が 0.25 秒以内（1 秒に 400 件）</text>
+  <text x="962" y="442" font-size="14" text-anchor="end" fill="#2b2b2b">第55章</text>
+  <text x="232" y="474" font-size="15.5" text-anchor="start" fill="#2b2b2b">クリックを送る</text>
+  <text x="540" y="474" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">1 秒 40 MB で、99% が 22 ミリ秒</text>
+  <text x="962" y="474" font-size="14" text-anchor="end" fill="#2b2b2b">第22章</text>
+  <rect x="20" y="504" width="190" height="108" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="115.0" y="552.7" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">費用</text>
+  <text x="115.0" y="576.5" font-size="15" text-anchor="middle" fill="#2b2b2b">いくらか</text>
+  <rect x="210" y="504" width="770" height="108" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="232" y="534" font-size="15.5" text-anchor="start" fill="#2b2b2b">ひと月の合計</text>
+  <text x="540" y="534" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">およそ 12 万円（仮の単価）</text>
+  <text x="962" y="534" font-size="14" text-anchor="end" fill="#2b2b2b">第52章</text>
+  <text x="232" y="566" font-size="15.5" text-anchor="start" fill="#2b2b2b">その内訳</text>
+  <text x="540" y="566" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">99% が計算</text>
+  <text x="962" y="566" font-size="14" text-anchor="end" fill="#2b2b2b">第52章</text>
+  <text x="232" y="598" font-size="15.5" text-anchor="start" fill="#2b2b2b">いちばん効く対策</text>
+  <text x="540" y="598" font-size="16" font-weight="bold" text-anchor="start" fill="#2b2b2b">予約の直しで 4,198 円</text>
+  <text x="962" y="598" font-size="14" text-anchor="end" fill="#2b2b2b">第52章</text>
+</svg>

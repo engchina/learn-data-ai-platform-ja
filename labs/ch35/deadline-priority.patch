@@ -1,0 +1,151 @@
+diff --git a/airflow-core/src/airflow/config_templates/config.yml b/airflow-core/src/airflow/config_templates/config.yml
+index a7452b93..15228083 100644
+--- a/airflow-core/src/airflow/config_templates/config.yml
++++ b/airflow-core/src/airflow/config_templates/config.yml
+@@ -2964,6 +2964,15 @@ scheduler:
+       type: integer
+       example: ~
+       default: "16"
++    deadline_priority_window:
++      description: |
++        Select the tasks of a Dag run before all other tasks, whatever their ``priority_weight``, once its
++        earliest deadline is at most this many seconds away. Pools and concurrency limits still apply.
++        Set this to 0 to ignore deadlines when ordering tasks.
++      version_added: ~
++      type: integer
++      example: "3600"
++      default: "0"
+     use_row_level_locking:
+       description: |
+         Should the scheduler issue ``SELECT ... FOR UPDATE`` in relevant queries.
+diff --git a/airflow-core/src/airflow/jobs/scheduler_job_runner.py b/airflow-core/src/airflow/jobs/scheduler_job_runner.py
+index 6649b8f4..906f6733 100644
+--- a/airflow-core/src/airflow/jobs/scheduler_job_runner.py
++++ b/airflow-core/src/airflow/jobs/scheduler_job_runner.py
+@@ -330,6 +330,20 @@ def _get_current_dr_task_concurrency(states: Iterable[TaskInstanceState]) -> Sub
+     )
+ 
+ 
++def _get_urgent_dag_runs(window: int) -> Subquery:
++    """Find running Dag runs due in ``window`` seconds or already late."""
++    limit = timezone.utcnow() + timedelta(seconds=window)
++    due = func.min(Deadline.deadline_time).label("due")
++    return (
++        select(DR.dag_id, DR.run_id, due)
++        .join(Deadline, Deadline.dagrun_id == DR.id)
++        .where(DR.state == DagRunState.RUNNING)
++        .where(Deadline.deadline_time <= limit)
++        .group_by(DR.dag_id, DR.run_id)
++        .subquery()
++    )
++
++
+ class SchedulerJobRunner(BaseJobRunner, LoggingMixin):
+     """
+     SchedulerJobRunner runs for a specific time interval and schedules jobs that are ready to run.
+@@ -387,6 +401,7 @@ class SchedulerJobRunner(BaseJobRunner, LoggingMixin):
+         self._scheduler_use_job_schedule = conf.getboolean("scheduler", "use_job_schedule", fallback=True)
+         self._parallelism = conf.getint("core", "parallelism")
+         self._multi_team = conf.getboolean("core", "multi_team")
++        self._deadline_priority_window = conf.getint("scheduler", "deadline_priority_window")
+         self._dag_tags_in_metrics = conf.getboolean("metrics", "dag_tags_in_metrics", fallback=False)
+         self._max_partition_dag_runs_per_loop = MAX_PARTITION_DAG_RUNS_PER_LOOP
+         self._dag_id_to_team_name: dict[str, str | None] = {}
+@@ -1124,7 +1139,7 @@ class SchedulerJobRunner(BaseJobRunner, LoggingMixin):
+         ).subquery()
+ 
+         # Select only rows where row_number <= max_active_tasks.
+-        return (
++        selected = (
+             select(TI)
+             .select_from(ranked_query)
+             .join(
+@@ -1132,6 +1147,20 @@ class SchedulerJobRunner(BaseJobRunner, LoggingMixin):
+                 TI.id == ranked_query.c.id,
+             )
+             .where(ranked_query.c.row_num <= ranked_query.c.dr_max_active_tasks)
++        )
++        if self._deadline_priority_window > 0:
++            # Joining in the ranked query makes PostgreSQL re-sort every task.
++            urgent = _get_urgent_dag_runs(self._deadline_priority_window)
++            same_run = and_(
++                TI.dag_id == urgent.c.dag_id,
++                TI.run_id == urgent.c.run_id,
++            )
++            # Databases disagree on where NULL sorts, so sort on it first.
++            not_urgent = case((urgent.c.due.is_(None), 1), else_=0)
++            selected = selected.join(urgent, same_run, isouter=True)
++            selected = selected.order_by(not_urgent, urgent.c.due)
++        return (
++            selected
+             # Add the order_by columns from the ranked query for sqlite.
+             .order_by(
+                 -ranked_query.c.priority_weight_for_ordering,
+diff --git a/airflow-core/tests/unit/jobs/test_scheduler_job.py b/airflow-core/tests/unit/jobs/test_scheduler_job.py
+index 6fcd0f0d..e3092b95 100644
+--- a/airflow-core/tests/unit/jobs/test_scheduler_job.py
++++ b/airflow-core/tests/unit/jobs/test_scheduler_job.py
+@@ -2450,6 +2450,63 @@ class TestSchedulerJob:
+         assert [ti.key for ti in res] == [tis[1].key]
+         session.rollback()
+ 
++    @staticmethod
++    def _create_scheduled_ti(dag_maker, session, name, *, weight=1, pool="default_pool", due=None):
++        """Create a Dag run with one SCHEDULED task, and a deadline ``due`` after the current time."""
++        with dag_maker(dag_id=name, session=session):
++            EmptyOperator(task_id="task", priority_weight=weight, pool=pool)
++        dag_run = dag_maker.create_dagrun()
++        if due is not None:
++            session.add(
++                Deadline(
++                    deadline_time=timezone.utcnow() + due,
++                    callback=AsyncCallback("classpath.notify"),
++                    dagrun_id=dag_run.id,
++                    deadline_alert_id=None,
++                )
++            )
++        dag_run.task_instances[0].state = State.SCHEDULED
++        session.flush()
++
++    def _select_dag_ids(self, session, window, *, pools=None):
++        with conf_vars({("scheduler", "deadline_priority_window"): str(window)}):
++            self.job_runner = SchedulerJobRunner(job=Job(), executors=[self.null_exec])
++        tis = self.job_runner._select_task_instances_to_queue(
++            16, pools or make_pool_stats(), set(), session=session
++        )
++        return [ti.dag_id for ti in tis]
++
++    @pytest.mark.parametrize(
++        ("window", "due", "expected"),
++        [
++            pytest.param(0, timedelta(minutes=30), ["heavy", "report"], id="disabled"),
++            pytest.param(3600, timedelta(minutes=90), ["heavy", "report"], id="outside_window"),
++            pytest.param(3600, timedelta(minutes=30), ["report", "heavy"], id="inside_window"),
++            pytest.param(3600, timedelta(minutes=-30), ["report", "heavy"], id="already_passed"),
++        ],
++    )
++    @time_machine.travel("2026-12-01T00:00:00+00:00", tick=False)
++    def test_deadline_priority_window(self, dag_maker, session, window, due, expected):
++        self._create_scheduled_ti(dag_maker, session, "heavy", weight=10)
++        self._create_scheduled_ti(dag_maker, session, "report", due=due)
++
++        assert self._select_dag_ids(session, window) == expected
++
++    @time_machine.travel("2026-12-01T00:00:00+00:00", tick=False)
++    def test_deadline_priority_window_selects_earliest_deadline_first(self, dag_maker, session):
++        self._create_scheduled_ti(dag_maker, session, "later", weight=10, due=timedelta(minutes=40))
++        self._create_scheduled_ti(dag_maker, session, "sooner", due=timedelta(minutes=20))
++
++        assert self._select_dag_ids(session, 3600) == ["sooner", "later"]
++
++    @time_machine.travel("2026-12-01T00:00:00+00:00", tick=False)
++    def test_deadline_priority_window_respects_pool_slots(self, dag_maker, session):
++        self._create_scheduled_ti(dag_maker, session, "report", pool="full", due=timedelta(minutes=30))
++        self._create_scheduled_ti(dag_maker, session, "heavy", weight=10)
++        pools = {**make_pool_stats(), **make_pool_stats(pool="full", total=1, running=1)}
++
++        assert self._select_dag_ids(session, 3600, pools=pools) == ["heavy"]
++
+     def test_find_executable_task_instances_executor(self, dag_maker, mock_executors):
+         """
+         Test that tasks for all executors are set to queued, if space allows it

@@ -1,0 +1,70 @@
+diff --git a/airflow-core/src/airflow/models/taskinstance.py b/airflow-core/src/airflow/models/taskinstance.py
+index ee58c033..90ad9df5 100644
+--- a/airflow-core/src/airflow/models/taskinstance.py
++++ b/airflow-core/src/airflow/models/taskinstance.py
+@@ -1499,14 +1499,10 @@ class TaskInstance(Base, LoggingMixin, BaseWorkload):
+         if run_id is not None:
+             self.run_id = run_id
+         self.try_number = 0
+-
+-        self.refresh_from_task(task)
+-        if TYPE_CHECKING:
+-            assert self.task
+         # init_on_load will config the log
+         self.init_on_load()
+ 
+-        self.max_tries = self.task.retries
++        self.max_tries = task.retries
+         if not self.id:
+             self.id = uuid7()
+         self.unixname = getuser()
+@@ -1519,6 +1515,8 @@ class TaskInstance(Base, LoggingMixin, BaseWorkload):
+         # can be changed when calling 'run'
+         self.test_mode = False
+         self.dag_version_id = dag_version_id
++        # Last, so that weight rules and cluster policies see a complete task instance.
++        self.refresh_from_task(task)
+ 
+     def __hash__(self):
+         return hash((self.task_id, self.dag_id, self.run_id, self.region_index))
+diff --git a/airflow-core/tests/unit/models/test_taskinstance.py b/airflow-core/tests/unit/models/test_taskinstance.py
+index db8f758a..3ba5bb31 100644
+--- a/airflow-core/tests/unit/models/test_taskinstance.py
++++ b/airflow-core/tests/unit/models/test_taskinstance.py
+@@ -6825,6 +6825,36 @@ def test_insert_mapping_evaluates_priority_weight_once(mock_get_weight, dag_make
+     mock_get_weight.assert_called_once()
+ 
+ 
++@pytest.mark.db_test
++@pytest.mark.parametrize("bulk", [True, False])
++@mock.patch.object(_DownstreamPriorityWeightStrategy, "get_weight", autospec=True)
++def test_weight_rule_sees_complete_task_instance(mock_get_weight, dag_maker, session, bulk):
++    seen = []
++
++    def get_weight(_, ti):
++        seen.append((ti.id is not None, ti.max_tries, ti.dag_version_id))
++        return 1
++
++    mock_get_weight.side_effect = get_weight
++    with dag_maker("test_weight_rule_task_instance"):
++        EmptyOperator(task_id="t1", retries=3)
++    session.flush()
++    dag_version_id = uuid6.uuid7()
++    kwargs = {
++        "run_id": "test_run",
++        "task": create_scheduler_operator(dag_maker.dag.get_task("t1")),
++        "dag_version_id": dag_version_id,
++    }
++
++    if bulk:
++        dag_run = mock.MagicMock(spec=DagRun, context_carrier=new_dagrun_trace_carrier())
++        TaskInstance.insert_mapping(**kwargs, dag_run=dag_run)
++    else:
++        TaskInstance(**kwargs)
++
++    assert seen == [(True, 3, dag_version_id)]
++
++
+ @pytest.mark.db_test
+ def test_insert_mapping_includes_context_carrier(dag_maker, session):
+     """insert_mapping should include a context_carrier with a traceparent derived from the dag run."""

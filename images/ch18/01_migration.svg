@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="560" fill="#fff"/>
+  <rect x="190" y="24" width="192" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="286.0" y="52.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">① 過去の分を写す</text>
+  <text x="286.0" y="74.4" font-size="14" text-anchor="middle" fill="#2b2b2b">Step 2</text>
+  <rect x="392" y="24" width="192" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="488.0" y="52.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">② 両方へ書く</text>
+  <text x="488.0" y="74.4" font-size="14" text-anchor="middle" fill="#2b2b2b">Step 3</text>
+  <rect x="594" y="24" width="192" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="690.0" y="52.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">③ 読み手を切り替える</text>
+  <text x="690.0" y="74.4" font-size="14" text-anchor="middle" fill="#2b2b2b">Step 3、4</text>
+  <rect x="796" y="24" width="192" height="66" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="892.0" y="52.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">④ 撤去する</text>
+  <text x="892.0" y="74.4" font-size="14" text-anchor="middle" fill="#2b2b2b">この章では行わない</text>
+  <text x="30" y="168" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">古い表</text>
+  <text x="30" y="258" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">新しい表</text>
+  <text x="30" y="348" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">読み手</text>
+  <text x="30" y="438" font-size="17" font-weight="bold" text-anchor="start" fill="#2b2b2b">日ごとの照合</text>
+  <rect x="190" y="130" width="596" height="60" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="488.0" y="165.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">毎晩の分を書き続ける（いつでも戻せる）</text>
+  <rect x="796" y="130" width="192" height="60" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="892.0" y="165.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">書くのをやめる</text>
+  <rect x="190" y="220" width="192" height="60" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="286.0" y="255.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">過去の分</text>
+  <rect x="392" y="220" width="596" height="60" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="690.0" y="255.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">過去の分 ＋ 毎晩の分</text>
+  <rect x="190" y="310" width="394" height="60" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="387.0" y="345.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">古い表を読む</text>
+  <rect x="594" y="310" width="394" height="60" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="791.0" y="345.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">新しい表を読む</text>
+  <rect x="190" y="400" width="596" height="60" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="488.0" y="435.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">食い違いが 1 日でもあれば、先へ進まない</text>
+  <path d="M690,476 L690,520 L488,520 L488,476" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="589" y="546.0" font-size="14.5" text-anchor="middle" fill="#C74634">切り替えた後に食い違ったら、印を戻して、古い表を読む</text>
+</svg>

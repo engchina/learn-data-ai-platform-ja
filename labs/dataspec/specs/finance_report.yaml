@@ -1,0 +1,8 @@
+name: finance_report
+owner: 経理
+description: 月ごとの流通総額
+source: daily_gmv
+partition: month
+columns:
+  month: {month: day}
+  gmv:   {sum: gmv}

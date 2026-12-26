@@ -1,0 +1,50 @@
+# 第52章：費用を計算するサービス。どこにも書き込まない
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: cost, namespace: cost}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: shiosai-cost}
+rules:
+  - apiGroups: [""]
+    resources: [nodes, pods, persistentvolumeclaims]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [nodes/stats]              # Pod ごとの使った量
+    verbs: [get]
+  - apiGroups: [flink.apache.org]
+    resources: [flinkdeployments]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: shiosai-cost}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: shiosai-cost}
+subjects: [{kind: ServiceAccount, name: cost, namespace: cost}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cost, namespace: cost}
+spec:
+  strategy: {type: Recreate}   # 二つの Pod の値を、足してしまわないように
+  selector: {matchLabels: {app: cost}}
+  template:
+    metadata:
+      labels: {app: cost}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8000", prometheus.io/path: /metrics}
+    spec:
+      serviceAccountName: cost
+      securityContext: {runAsNonRoot: true, runAsUser: 65534}
+      containers:
+        - name: cost
+          image: python:3.12-slim
+          command: [python, -u, /app/cost.py, serve]
+          env:
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: S3_ACCESS, valueFrom: {secretKeyRef: {name: rustfs-cost, key: access}}}
+            - {name: S3_SECRET, valueFrom: {secretKeyRef: {name: rustfs-cost, key: secret}}}
+          readinessProbe: {httpGet: {path: /, port: 8000}, initialDelaySeconds: 5}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
+          volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: cost-app}}]

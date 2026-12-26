@@ -1,0 +1,6 @@
+# 第16章：HDFS と YARN を、kind と同じネットワークに置く。Pod から、同じ名前（nn1、dn1…）で届くようになる
+#   export COMPOSE_FILE=labs/hadoop/compose.yaml:labs/hadoop/compose.kind.yaml
+networks:
+  default:
+    name: kind
+    external: true

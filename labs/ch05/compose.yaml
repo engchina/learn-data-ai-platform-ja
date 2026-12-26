@@ -1,0 +1,21 @@
+# 第5章：複製ログの 3 ノード。1 がリーダー、2 と 3 がフォロワー
+name: shiosai-log
+x-node: &node
+  build: .
+  image: shiosai-log:1
+  cap_add: [NET_ADMIN]   # tc で通信を遅らせるために要る
+  stop_grace_period: 1s
+services:
+  log-1:
+    <<: *node
+    container_name: shiosai-log-1
+    environment: { FOLLOWERS: "log-2:8080,log-3:8080" }
+    ports: ["127.0.0.1:15101:8080"]
+  log-2:
+    <<: *node
+    container_name: shiosai-log-2
+    ports: ["127.0.0.1:15102:8080"]
+  log-3:
+    <<: *node
+    container_name: shiosai-log-3
+    ports: ["127.0.0.1:15103:8080"]

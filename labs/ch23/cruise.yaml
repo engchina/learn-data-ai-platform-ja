@@ -1,0 +1,7 @@
+# 第23章：Cruise Control を足す
+spec:
+  cruiseControl:
+    resources:
+      requests: {cpu: 200m, memory: 768Mi}
+      limits: {memory: 768Mi}
+    jvmOptions: {-Xms: 512m, -Xmx: 512m}

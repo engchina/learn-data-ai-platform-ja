@@ -1,0 +1,11 @@
+# 第44章：学習ジョブを一つ、手で頼む
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata: {name: by-hand}
+spec:
+  runtimeRef: {name: shiosai-torch, kind: TrainingRuntime}
+  activeDeadlineSeconds: 900       # 15 分で終わらなければ、止める
+  trainer:
+    numNodes: 2
+    command: [torchrun, /app/job.py]
+    args: [--key, by-hand, --width, "64", --depth, "2"]

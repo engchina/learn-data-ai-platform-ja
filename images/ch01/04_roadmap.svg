@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="760" fill="#fff"/>
+  <rect x="20" y="20" width="960" height="84" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.5"/>
+  <text x="500.0" y="55.8" font-size="18" font-weight="bold" text-anchor="middle">第1部　土台</text>
+  <text x="500.0" y="83.8" font-size="15" text-anchor="middle">クラスター shiosai-a、演習データ、エージェントに渡す仕様</text>
+  <rect x="20" y="170" width="290" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="165.0" y="204.8" font-size="18" font-weight="bold" text-anchor="middle">第2部　Hadoop</text>
+  <text x="165.0" y="232.8" font-size="15" text-anchor="middle">shiosai-hdfs、集計のジョブ</text>
+  <text x="165.0" y="254.8" font-size="15" text-anchor="middle">道具 hdfs-care</text>
+  <rect x="355" y="170" width="290" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="500.0" y="204.8" font-size="18" font-weight="bold" text-anchor="middle">第3部　レイクハウス</text>
+  <text x="500.0" y="232.8" font-size="15" text-anchor="middle">Iceberg の表 orders、カタログ</text>
+  <text x="500.0" y="254.8" font-size="15" text-anchor="middle">Grafana の画面</text>
+  <rect x="690" y="170" width="290" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="835.0" y="204.8" font-size="18" font-weight="bold" text-anchor="middle">第4部　Kafka</text>
+  <text x="835.0" y="232.8" font-size="15" text-anchor="middle">shiosai-kafka</text>
+  <text x="835.0" y="254.8" font-size="15" text-anchor="middle">トピック clicks、orders-events</text>
+  <rect x="110" y="340" width="340" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="280.0" y="374.8" font-size="18" font-weight="bold" text-anchor="middle">第6部　Airflow</text>
+  <text x="280.0" y="402.8" font-size="15" text-anchor="middle">日ごとの集計の DAG</text>
+  <text x="280.0" y="424.8" font-size="15" text-anchor="middle">独自のオペレーター</text>
+  <rect x="550" y="340" width="340" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="720.0" y="374.8" font-size="18" font-weight="bold" text-anchor="middle">第5部　Flink</text>
+  <text x="720.0" y="402.8" font-size="15" text-anchor="middle">表 orders_stream</text>
+  <text x="720.0" y="424.8" font-size="15" text-anchor="middle">カスタムリソース StreamPipeline</text>
+  <rect x="110" y="510" width="340" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="280.0" y="544.8" font-size="18" font-weight="bold" text-anchor="middle">第8部　AI 基盤</text>
+  <text x="280.0" y="572.8" font-size="15" text-anchor="middle">学習、モデルの登録、LLM の配信</text>
+  <text x="280.0" y="594.8" font-size="15" text-anchor="middle">RAG</text>
+  <rect x="550" y="510" width="340" height="104" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.5"/>
+  <text x="720.0" y="544.8" font-size="18" font-weight="bold" text-anchor="middle">第7部　データと指標</text>
+  <text x="720.0" y="572.8" font-size="15" text-anchor="middle">宣言 DatasetSpec、MetricSpec</text>
+  <text x="720.0" y="594.8" font-size="15" text-anchor="middle">品質、リネージ、権限</text>
+  <rect x="20" y="670" width="960" height="80" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.5"/>
+  <text x="500.0" y="703.8" font-size="18" font-weight="bold" text-anchor="middle">第9部　運用</text>
+  <text x="500.0" y="731.8" font-size="15" text-anchor="middle">SLO とアラート、障害訓練、費用の画面、引渡しの文書</text>
+  <path d="M165,104 L165,166" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M500,104 L500,166" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M835,104 L835,166" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M310,222 L351,222" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M645,222 L686,222" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M430,274 L330,336" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M570,274 L670,336" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M835,274 L785,336" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M280,444 L280,506" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M720,444 L720,506" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M400,444 L590,506" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M280,614 L280,666" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M720,614 L720,666" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+</svg>

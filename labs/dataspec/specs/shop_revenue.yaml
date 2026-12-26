@@ -1,0 +1,10 @@
+name: shop_revenue
+owner: 出品者支援
+description: 店ごと、日ごとの売上
+source: orders
+where: ["NOT status = 'cancelled'"]
+partition: dt
+columns:
+  shop:    {key: seller_id}
+  dt:      {key: day}
+  revenue: {sum: item_amount}

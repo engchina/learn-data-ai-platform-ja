@@ -1,0 +1,11 @@
+# 第50章：照合する係。画面とは別の道で、受け付けた注文を読む
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata: {name: gmv-audit, labels: {strimzi.io/cluster: shiosai-kafka}}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - {resource: {type: topic, name: orders-live, patternType: literal}, operations: [Describe, Read]}
+      - {resource: {type: group, name: gmv-audit, patternType: literal}, operations: [Read]}

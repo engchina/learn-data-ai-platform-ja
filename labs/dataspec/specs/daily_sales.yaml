@@ -1,0 +1,8 @@
+name: daily_sales
+owner: 営業
+description: 日ごとの注文の金額。取り消された注文も含む
+source: orders
+partition: day
+columns:
+  day:    {key: day}
+  amount: {sum: total_amount}

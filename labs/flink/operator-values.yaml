@@ -1,0 +1,9 @@
+# 第25章：Flink Kubernetes Operator。名前空間 streaming だけを見る
+watchNamespaces: [streaming]
+# 入口で書き方を調べる係（webhook）は、証明書の仕組み（cert-manager）が要るので使わない
+# 書き方の誤りは、適用した後に、オペレーターの記録と status で分かる
+webhook: {create: false}
+operatorPod:
+  resources:
+    requests: {cpu: 200m, memory: 512Mi}
+    limits: {memory: 1Gi}

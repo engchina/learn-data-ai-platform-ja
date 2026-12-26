@@ -1,0 +1,8 @@
+Evaluate the priority weight once per new task instance
+
+When the scheduler creates a Dag run, it evaluates the weight rule twice for
+every task: in the TaskInstance constructor and again for the inserted row.
+The default rule visits all downstream tasks, so for a Dag with long chains
+this takes most of the time needed to create the run.
+
+Generated-by: Claude Code (Opus 5.6)

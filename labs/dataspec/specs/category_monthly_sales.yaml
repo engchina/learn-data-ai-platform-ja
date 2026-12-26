@@ -1,0 +1,9 @@
+name: category_monthly_sales
+owner: 営業
+description: 分類ごと、月ごとの商品の売上
+source: category_daily_sales
+partition: month
+columns:
+  month:      {month: day}
+  category:   {key: category}
+  item_sales: {sum: item_sales}

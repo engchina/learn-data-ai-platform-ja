@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <rect x="30" y="40" width="190" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="75.0" font-size="19" font-weight="bold" text-anchor="middle" fill="#2b2b2b">None</text>
+  <text x="125.0" y="99.2" font-size="15" text-anchor="middle" fill="#2b2b2b">実行を作った直後</text>
+  <rect x="30" y="190" width="190" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="225.0" font-size="19" font-weight="bold" text-anchor="middle" fill="#2b2b2b">scheduled</text>
+  <text x="125.0" y="249.2" font-size="15" text-anchor="middle" fill="#2b2b2b">選ばれるのを待つ</text>
+  <rect x="30" y="500" width="190" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="535.0" font-size="19" font-weight="bold" text-anchor="middle" fill="#2b2b2b">queued</text>
+  <text x="125.0" y="559.2" font-size="15" text-anchor="middle" fill="#2b2b2b">エグゼキューターへ</text>
+  <path d="M125,120 L125,186" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M125,270 L125,496" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <rect x="290" y="30" width="680" height="100" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="630.0" y="63.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">insert_mapping → get_weight</text>
+  <text x="630.0" y="87.2" font-size="15" text-anchor="middle" fill="#2b2b2b">実行を作るときに重みを計算し、priority_weight に書く</text>
+  <text x="630.0" y="109.7" font-size="15" text-anchor="middle" fill="#2b2b2b">taskinstance.py:1356、priority_strategy.py:70</text>
+  <rect x="290" y="165" width="680" height="90" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="630.0" y="193.1" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">_schedule_all_dag_runs → schedule_tis</text>
+  <text x="630.0" y="216.4" font-size="15" text-anchor="middle" fill="#2b2b2b">依存がそろったタスクを、選んでよい状態にする</text>
+  <text x="630.0" y="238.9" font-size="15" text-anchor="middle" fill="#2b2b2b">scheduler_job_runner.py:3290、dagrun.py:2687</text>
+  <rect x="270" y="285" width="710" height="335" rx="10" fill="none" stroke="#8a7f7a" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text x="290" y="311" font-size="15" font-weight="bold" text-anchor="start" fill="#2b2b2b">critical section（一度に一つのスケジューラーだけ）</text>
+  <text x="960" y="311" font-size="14" text-anchor="end" fill="#2b2b2b">scheduler_job_runner.py</text>
+  <rect x="290" y="322" width="680" height="56" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="630.0" y="344.4" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">_acquire_pool_capacity :692</text>
+  <text x="630.0" y="366.8" font-size="14.5" text-anchor="middle" fill="#2b2b2b">プールの行にロックを掛け、空いている枠を数える</text>
+  <rect x="290" y="400" width="680" height="56" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="630.0" y="422.4" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">_build_schedulable_tis_query :1046</text>
+  <text x="630.0" y="444.8" font-size="14.5" text-anchor="middle" fill="#2b2b2b">重みの大きい順、論理日時の古い順に並べ、先頭から取り出す</text>
+  <rect x="290" y="478" width="680" height="56" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="630.0" y="500.4" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">_select_task_instances_to_queue :741</text>
+  <text x="630.0" y="522.8" font-size="14.5" text-anchor="middle" fill="#2b2b2b">一つずつ、プール・同時数・エグゼキューターの空きと照らす</text>
+  <rect x="290" y="556" width="680" height="56" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="630.0" y="578.4" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">_mark_task_instances_queued :1156</text>
+  <text x="630.0" y="600.8" font-size="14.5" text-anchor="middle" fill="#2b2b2b">選んだタスクの状態を、まとめて書き換える</text>
+  <path d="M630,378 L630,398" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M630,456 L630,476" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M630,534 L630,554" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+</svg>

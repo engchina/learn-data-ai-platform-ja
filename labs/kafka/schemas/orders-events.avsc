@@ -1,0 +1,20 @@
+{
+  "type": "record", "name": "OrderEvent", "namespace": "market.shiosai",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "type", "type": {
+      "type": "enum", "name": "EventType",
+      "symbols": ["placed", "paid", "cancelled"]}},
+    {"name": "order_id", "type": "long"},
+    {"name": "user_id", "type": "long"},
+    {"name": "listing_id", "type": "long"},
+    {"name": "seller_id", "type": "long"},
+    {"name": "quantity", "type": "int"},
+    {"name": "item_amount", "type": "long"},
+    {"name": "shipping_fee", "type": "long"},
+    {"name": "tax", "type": "long"},
+    {"name": "total_amount", "type": "long"},
+    {"name": "event_time", "type": {
+      "type": "long", "logicalType": "timestamp-millis"}}
+  ]
+}

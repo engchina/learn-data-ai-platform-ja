@@ -1,0 +1,9 @@
+{
+  "cpu_core_hour": 5.0,
+  "memory_gb_hour": 0.7,
+  "disk_gb_month": 12.0,
+  "object_gb_month": 3.5,
+  "cross_zone_gb": 1.5,
+  "hours_per_month": 730,
+  "runs_per_month": 30
+}

@@ -1,0 +1,38 @@
+# 第19章：Kafka の利用者。パスワードは、オペレーターが作って、同じ名前の Secret に入れる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: admin
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+---
+# クリックを送る係。clicks へ書くことだけができる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: clicks-writer
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: clicks, patternType: literal}
+        operations: [Describe, Write]
+---
+# クリックを読む係。clicks を読み、analysis- で始まる名前で、どこまで読んだかを残せる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: clicks-reader
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: clicks, patternType: literal}
+        operations: [Describe, Read]
+      - resource: {type: group, name: analysis-, patternType: prefix}
+        operations: [Read]

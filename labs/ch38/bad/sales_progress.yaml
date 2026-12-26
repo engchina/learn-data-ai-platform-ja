@@ -1,0 +1,8 @@
+name: sales_progress
+owner: 経営企画
+description: 目標に対する達成
+source: sales_target
+partition: month
+columns:
+  month:    {key: month}
+  progress: {sum: target}

@@ -1,0 +1,11 @@
+name: category_daily_sales
+owner: 分析
+description: 分類ごと、日ごとの商品の売上
+source: orders
+join: {listings: listing_id}
+where: ["status <> 'cancelled'"]
+partition: day
+columns:
+  day:        {key: day}
+  category:   {key: category}
+  item_sales: {sum: item_amount}

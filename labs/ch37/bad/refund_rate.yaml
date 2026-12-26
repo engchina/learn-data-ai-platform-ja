@@ -1,0 +1,9 @@
+name: refund_rate
+owner: 経理
+description: 日ごとの、平均の注文の金額
+source: orders
+wehre: ["status <> 'cancelled'"]
+partition: day
+columns:
+  day:     {key: day}
+  average: {avg: total_amount}

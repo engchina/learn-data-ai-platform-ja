@@ -1,0 +1,49 @@
+# 第48章：ベクトルとグラフを持つ PostgreSQL
+apiVersion: v1
+kind: Service
+metadata: {name: rag-db}
+spec:
+  selector: {app: rag-db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: rag-db}
+spec:
+  serviceName: rag-db
+  selector: {matchLabels: {app: rag-db}}
+  template:
+    metadata: {labels: {app: rag-db}}
+    spec:
+      containers:
+        - name: postgres
+          image: shiosai-rag-db:1
+          args:
+            - -c
+            - session_preload_libraries=age    # つなぐたびに、AGE を読み込む
+            - -c
+            - shared_buffers=512MB
+            - -c
+            - maintenance_work_mem=512MB       # HNSW の索引を、メモリーの中で作る
+            - -c
+            - max_wal_size=4GB
+          env:
+            - {name: PGDATA, value: /data/pg}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: rag-db, key: postgres}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -U, postgres]}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {cpu: "2", memory: 3Gi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - {name: shm, emptyDir: {medium: Memory, sizeLimit: 1Gi}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 5Gi}}

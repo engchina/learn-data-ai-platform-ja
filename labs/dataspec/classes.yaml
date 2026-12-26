@@ -1,0 +1,16 @@
+# 列の分類。元の表のすべての列を、どれか一つに入れる。漏れは、道具が断る
+個人:            # その列だけで、だれかが分かる。連絡できる
+  users: [name, email, phone]
+  sellers: [name]                     # 個人の出品者の屋号や氏名が入る
+組み合わせ:      # 組み合わせると、一人に絞れることがある
+  users: [birth_year, registered_on]
+番号:            # 同じ人の行をつなげる。名簿がなければ、だれかは分からない
+  users: [user_id]
+  orders: [order_id, user_id]
+一般:
+  users: [prefecture]
+  orders: [listing_id, seller_id, quantity, item_amount, shipping_fee, tax,
+           total_amount, status, ordered_at, cancelled_at, day]
+  listings: [listing_id, seller_id, title, description, category, price,
+             photos, listed_on]
+  sellers: [seller_id, kind, prefecture, registered_on, sold_count]

@@ -1,0 +1,27 @@
+# Polaris を使い始める前に、一度だけ動かす。PostgreSQL に表を作り、管理者 root を登録する
+apiVersion: batch/v1
+kind: Job
+metadata: {name: polaris-bootstrap}
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: admin
+          image: apache/polaris-admin-tool:1.9.1
+          args: [bootstrap, --credentials-file=/root-credentials/realms.yaml]
+          env:
+            - {name: polaris.persistence.type, value: relational-jdbc}
+            - name: quarkus.datasource.username
+              valueFrom: {secretKeyRef: {name: polaris-db, key: username}}
+            - name: quarkus.datasource.password
+              valueFrom: {secretKeyRef: {name: polaris-db, key: password}}
+            - name: quarkus.datasource.jdbc.url
+              valueFrom: {secretKeyRef: {name: polaris-db, key: jdbcUrl}}
+            - {name: quarkus.datasource.jdbc.additional-jdbc-properties.currentSchema, value: POLARIS_SCHEMA}
+          volumeMounts: [{name: root, mountPath: /root-credentials, readOnly: true}]
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1Gi}
+      volumes: [{name: root, secret: {secretName: polaris-root}}]

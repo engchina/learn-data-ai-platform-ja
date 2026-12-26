@@ -1,0 +1,517 @@
+{
+ "uid": "slo",
+ "title": "流通総額の画面の SLO",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "10s",
+ "editable": false,
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "tags": [
+  "shiosai"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "1. あと、どれだけ失敗してよいか（30 日の許容量の残り）",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "title": "新しさ：99% の注文が、5 秒以内に入る",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 12,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "1 - sum_over_time((slo:burn:5m{slo=\"freshness\"} >= 0)[30d:1m]) / (30 * 1440)",
+     "legendFormat": "残り",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "percentunit",
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 0.0001,
+        "color": "orange"
+       },
+       {
+        "value": 0.5,
+        "color": "green"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "title": "正しさ：照合の 99.9% で、金額が合う",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 12,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "1 - sum_over_time((slo:burn:5m{slo=\"correctness\"} >= 0)[30d:1m]) / (30 * 1440)",
+     "legendFormat": "残り",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": false,
+     "instant": true
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "percentunit",
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 0.0001,
+        "color": "orange"
+       },
+       {
+        "value": 0.5,
+        "color": "green"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "type": "row",
+   "title": "2. どれくらいの速さで使っているか（1 なら、30 日でちょうど使い切る）",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 5,
+   "title": "新しさ",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "slo:burn:5m{slo=\"freshness\"}",
+     "legendFormat": "5 分",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "slo:burn:1h{slo=\"freshness\"}",
+     "legendFormat": "1 時間",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "C",
+     "expr": "slo:burn:6h{slo=\"freshness\"}",
+     "legendFormat": "6 時間",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 14.4,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 6,
+   "title": "正しさ",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 6,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "slo:burn:5m{slo=\"correctness\"}",
+     "legendFormat": "5 分",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "slo:burn:1h{slo=\"correctness\"}",
+     "legendFormat": "1 時間",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "C",
+     "expr": "slo:burn:6h{slo=\"correctness\"}",
+     "legendFormat": "6 時間",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 14.4,
+        "color": "red"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2,
+      "thresholdsStyle": {
+       "mode": "dashed"
+      }
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "row",
+   "title": "3. いま、何が起きているか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 8,
+   "title": "1 秒の注文の数",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(shiosai_orders_total[1m]))",
+     "legendFormat": "受け付けた",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(shiosai_order_visible_seconds_count[1m]))",
+     "legendFormat": "画面に入った",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "title": "画面の金額 − 受け付けた金額",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(shiosai_gmv_drift)",
+     "legendFormat": "差（円）",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

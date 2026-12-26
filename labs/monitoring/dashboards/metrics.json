@@ -1,0 +1,548 @@
+{
+ "uid": "metrics",
+ "title": "流通総額",
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "refresh": "",
+ "editable": false,
+ "time": {
+  "from": "2026-08-31T15:00:00.000Z",
+  "to": "2026-11-30T14:59:59.000Z"
+ },
+ "tags": [
+  "shiosai"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "1. いくらか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 2,
+   "title": "流通総額（円）",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 8,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics/gmv/values?first=${__from:date:YYYY-MM-DD}&last=${__to:date:YYYY-MM-DD}&by=",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "rows",
+     "format": "table",
+     "columns": [
+      {
+       "selector": "value",
+       "text": "金額",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 3,
+   "title": "注文の金額（円）",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 8,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics/ordered_amount/values?first=${__from:date:YYYY-MM-DD}&last=${__to:date:YYYY-MM-DD}&by=",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "rows",
+     "format": "table",
+     "columns": [
+      {
+       "selector": "value",
+       "text": "金額",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 4,
+   "title": "商品の売上（円）",
+   "type": "stat",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 8,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics/item_sales/values?first=${__from:date:YYYY-MM-DD}&last=${__to:date:YYYY-MM-DD}&by=",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "rows",
+     "format": "table",
+     "columns": [
+      {
+       "selector": "value",
+       "text": "金額",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "auto"
+   }
+  },
+  {
+   "id": 5,
+   "type": "row",
+   "title": "2. いつ、何が売れたか",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 6,
+   "title": "日ごとの流通総額（円）",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics/gmv/values?first=${__from:date:YYYY-MM-DD}&last=${__to:date:YYYY-MM-DD}&by=day",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "rows",
+     "format": "timeseries",
+     "columns": [
+      {
+       "selector": "day",
+       "text": "日",
+       "type": "timestamp"
+      },
+      {
+       "selector": "value",
+       "text": "金額",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     }
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "title": "分類ごと、日ごとの流通総額（円）",
+   "type": "timeseries",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 6,
+    "w": 12,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics/gmv/values?first=${__from:date:YYYY-MM-DD}&last=${__to:date:YYYY-MM-DD}&by=day,category",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "rows",
+     "format": "timeseries",
+     "columns": [
+      {
+       "selector": "day",
+       "text": "日",
+       "type": "timestamp"
+      },
+      {
+       "selector": "category",
+       "text": "分類",
+       "type": "string"
+      },
+      {
+       "selector": "value",
+       "text": "金額",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [],
+    "defaults": {
+     "unit": "locale",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "palette-classic"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {
+      "fillOpacity": 10,
+      "showPoints": "never",
+      "lineWidth": 2
+     },
+     "displayName": "${__field.labels.分類}"
+    }
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "row",
+   "title": "3. 何を数えた数字か",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 9,
+   "title": "指標の定義",
+   "type": "table",
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "metrics-api"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "metrics-api"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "url": "http://metrics-api.lakehouse:8000/metrics",
+     "url_options": {
+      "method": "GET"
+     },
+     "root_selector": "",
+     "format": "table",
+     "columns": [
+      {
+       "selector": "label",
+       "text": "指標",
+       "type": "string"
+      },
+      {
+       "selector": "description",
+       "text": "数え方",
+       "type": "string"
+      },
+      {
+       "selector": "owner",
+       "text": "担当",
+       "type": "string"
+      },
+      {
+       "selector": "table",
+       "text": "元の表",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "数え方"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 760
+       }
+      ]
+     }
+    ],
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "noValue": "なし",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "blue"
+       }
+      ]
+     },
+     "custom": {}
+    }
+   },
+   "options": {
+    "cellHeight": "sm"
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "指標": 0,
+       "数え方": 1,
+       "担当": 2,
+       "元の表": 3
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "templating": {
+  "list": []
+ }
+}

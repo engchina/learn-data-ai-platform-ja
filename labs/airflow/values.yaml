@@ -1,0 +1,81 @@
+# Airflow 3.4.1 を、公式のチャート 1.22.0 で建てる設定。第32章から使う
+airflowVersion: 3.4.1                     # チャートの既定は 3.2.2
+defaultAirflowRepository: shiosai-airflow
+defaultAirflowTag: 3.4.1
+executor: KubernetesExecutor              # タスク一つを、Pod 一つで動かす
+
+# DB と鍵は、labs/airflow/secrets.sh が作った Secret から読む
+postgresql: {enabled: false}              # 同梱の PostgreSQL は、本番向きではない
+data: {metadataSecretName: airflow-db}
+fernetKeySecretName: airflow-keys
+apiSecretKeySecretName: airflow-keys
+jwtSecretName: airflow-keys
+
+# Pod を作る権限は、rbac.yaml でスケジューラーだけに渡す
+allowPodLaunching: false
+
+config:
+  core:
+    default_timezone: Asia/Tokyo
+    parallelism: 4                        # 同時に動かすタスクの上限。手元の端末に合わせて小さくする
+  logging:                                # タスクの Pod は消えるので、ログは RustFS に送る
+    remote_logging: "True"
+    remote_base_log_folder: s3://shiosai-airflow/logs
+    remote_log_conn_id: airflow_logs
+    delete_local_logs: "True"
+
+scheduler:
+  replicas: 1
+  logGroomerSidecar: {enabled: false}
+  resources: {requests: {cpu: 200m, memory: 512Mi}, limits: {memory: 1Gi}}
+
+dagProcessor:                             # DAG のファイルを読むのは、この部品と、タスクの Pod だけ
+  logGroomerSidecar: {enabled: false}
+  resources: {requests: {cpu: 200m, memory: 384Mi}, limits: {memory: 1Gi}}
+  extraVolumes: &dags
+    - name: dags
+      projected:
+        sources:
+          - configMap: {name: airflow-dags}
+          - configMap: {name: airflow-dags-many, optional: true}   # 第34章で使う
+  extraVolumeMounts: &dags-mount
+    - {name: dags, mountPath: /opt/airflow/dags}
+
+workers:
+  kubernetes:
+    serviceAccount: {create: true}
+    resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 768Mi}}
+    extraVolumes: *dags
+    extraVolumeMounts: *dags-mount
+    env:
+      # チャートは、DB の接続先をタスクの Pod にも渡す。Airflow 3 のタスクは
+      # API サーバーとだけ話すので、使えない値で上書きする
+      - {name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN, value: "sqlite:////no-db"}
+      - {name: AIRFLOW_CONN_AIRFLOW_DB, value: "sqlite:////no-db"}
+      - {name: AIRFLOW_CONN_AIRFLOW_LOGS, valueFrom: &logs {secretKeyRef: {name: airflow-logs, key: connection}}}
+
+triggerer:
+  persistence: {enabled: false}
+  logGroomerSidecar: {enabled: false}
+  resources: {requests: {cpu: 100m, memory: 384Mi}, limits: {memory: 1Gi}}
+  env: [{name: AIRFLOW_CONN_AIRFLOW_LOGS, valueFrom: *logs}]
+
+apiServer:
+  resources: {requests: {cpu: 200m, memory: 512Mi}, limits: {memory: 1536Mi}}
+  env: [{name: AIRFLOW_CONN_AIRFLOW_LOGS, valueFrom: *logs}]
+
+createUserJob:                            # 画面の利用者 admin。パスワードを、引数の一覧に残さない
+  env: [{name: PASSWORD, valueFrom: {secretKeyRef: {name: airflow-admin, key: password}}}]
+  args:
+    - bash
+    - -c
+    - >-
+      airflow users create -r Admin -u admin -e admin@example.com
+      -f admin -l user -p "$PASSWORD"
+
+statsd:                                   # 指標。Prometheus が、注釈を見て集める
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9102"
+    prometheus.io/path: /metrics
+  resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 128Mi}}

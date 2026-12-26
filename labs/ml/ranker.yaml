@@ -1,0 +1,45 @@
+# 売れやすい一品を選ぶサーバー（第47章）。割り当ての設定は ConfigMap の ranker-rollout
+apiVersion: v1
+kind: Service
+metadata: {name: ranker}
+spec:
+  selector: {app: ranker}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ranker}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: ranker}}
+  template:
+    metadata:
+      labels: {app: ranker}
+      annotations:                         # Prometheus が見つけるための注釈
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8000"
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - {name: code, configMap: {name: ml-code}}
+        - {name: config, configMap: {name: ranker-rollout}}
+      containers:
+        - name: ranker
+          image: shiosai-ml:1
+          command: [uvicorn, "ranker:app", --host, 0.0.0.0, --port, "8000"]
+          args: [--no-access-log]
+          env:
+            - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
+            - name: S3_ACCESS
+              valueFrom: {secretKeyRef: {name: rustfs-mlops, key: access}}
+            - name: S3_SECRET
+              valueFrom: {secretKeyRef: {name: rustfs-mlops, key: secret}}
+          ports: [{containerPort: 8000}]
+          volumeMounts:
+            - {name: code, mountPath: /app}
+            - {name: config, mountPath: /config}
+          readinessProbe: {httpGet: {path: /rollout, port: 8000}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1536Mi}

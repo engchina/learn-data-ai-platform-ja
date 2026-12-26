@@ -1,0 +1,51 @@
+# 第28章：SQL のジョブ orders-stream。カタログ shiosai の宣言は、Secret の lake-catalog から読む
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: orders-stream
+spec:
+  image: shiosai-flink-lake:2.2.2
+  flinkVersion: v2_2
+  serviceAccount: flink
+  job:
+    # Flink に入っている、SQL のファイルを動かすプログラム
+    jarURI: local:///opt/flink/opt/flink-sql-gateway-2.2.2.jar
+    entryClass: org.apache.flink.table.runtime.application.SqlDriver
+    args: [--scriptUri, file:///sql/orders-stream.sql]
+    parallelism: 2
+    upgradeMode: savepoint          # 変えるときは、途中の数を保存してから入れ替える
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "2"
+    execution.checkpointing.interval: 10s
+    table.catalog-store.kind: file
+    table.catalog-store.file.path: file:///catalogs
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    execution.checkpointing.savepoint-dir: s3://shiosai-flink/savepoints
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+    metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    metrics.reporter.prom.port: "9249"
+  jobManager:
+    resource: {cpu: 0.5, memory: 1536m}
+  taskManager:
+    resource: {cpu: 1, memory: 2048m}
+  podTemplate:
+    metadata:
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "9249"}
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - {name: AWS_REGION, value: us-east-1}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+          volumeMounts:
+            - {name: sql, mountPath: /sql}
+            - {name: kafka-user, mountPath: /users/flink}
+            - {name: catalogs, mountPath: /catalogs}
+      volumes:
+        - {name: sql, configMap: {name: orders-stream-sql}}
+        - {name: kafka-user, secret: {secretName: flink}}
+        - {name: catalogs, secret: {secretName: lake-catalog}}

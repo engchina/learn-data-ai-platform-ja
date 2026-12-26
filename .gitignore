@@ -1,0 +1,13 @@
+/tmp/
+.build/
+raw
+__pycache__/
+.lab/
+.env
+*.pem
+*.p12
+Wallet_*.zip
+data/out
+
+# 第8章：ResourceManager の設定の写し（演習で書き換える）
+labs/hadoop/conf-rm/

@@ -1,0 +1,28 @@
+# 元の表。仕様からは、ここに書いた表と列だけを使える
+#   time    日付で分けている列。期間を絞るときに使う
+#   unique  一行ずつ違う列。結合してよいのは、この列だけ（行が増えないように）
+#   checks  公開する前に、すべての行が満たすこと。{名前: 条件}
+orders:
+  table: market.orders
+  time: day
+  unique: order_id
+  columns: {order_id: bigint, user_id: bigint, listing_id: bigint, seller_id: bigint, quantity: int,
+            item_amount: bigint, shipping_fee: bigint, tax: bigint, total_amount: bigint, status: string,
+            ordered_at: timestamp, cancelled_at: timestamp, day: date}
+  checks:
+    金額が 0 円以上: item_amount >= 0 AND shipping_fee >= 0 AND tax >= 0
+    合計が合う: total_amount = item_amount + shipping_fee + tax
+    出品者がある: seller_id IS NOT NULL
+    知っている状態: status IN ('paid', 'cancelled')
+listings:
+  table: market.listings
+  unique: listing_id
+  columns: {listing_id: int, seller_id: int, title: string, description: string, category: string, price: int, photos: int, listed_on: date}
+sellers:
+  table: market.sellers
+  unique: seller_id
+  columns: {seller_id: int, name: string, kind: string, prefecture: string, registered_on: date, sold_count: int}
+users:
+  table: internal.users
+  unique: user_id
+  columns: {user_id: int, name: string, email: string, phone: string, prefecture: string, birth_year: int, registered_on: date}

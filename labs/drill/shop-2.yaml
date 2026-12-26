@@ -1,0 +1,14 @@
+# 第51章：受付 shop を、別々のゾーンの 2 台にする。ノードが返事をしなくなったら、20 秒で見切る
+spec:
+  replicas: 2
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: shop}}
+          matchLabelKeys: [pod-template-hash]   # 入れ替え中の、古い版は数えない
+      tolerations:
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 20}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 20}

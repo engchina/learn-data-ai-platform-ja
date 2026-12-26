@@ -1,0 +1,130 @@
+{
+ "daily_sales": {
+  "table": "mart.daily_sales",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.daily_sales\n  (day date, amount bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT orders.day AS day,\n       sum(orders.total_amount) AS amount\nFROM shiosai.market.orders AS orders\nWHERE orders.day BETWEEN :first AND :last\nGROUP BY orders.day",
+  "checks": {
+   "day が空でない": "day IS NOT NULL"
+  }
+ },
+ "seller_daily_sales": {
+  "table": "mart.seller_daily_sales",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.seller_daily_sales\n  (day date, seller_id bigint, item_sales bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT orders.day AS day,\n       orders.seller_id AS seller_id,\n       sum(orders.item_amount) AS item_sales\nFROM shiosai.market.orders AS orders\nWHERE orders.day BETWEEN :first AND :last\n  AND orders.status <> 'cancelled'\nGROUP BY orders.day, orders.seller_id",
+  "checks": {
+   "day が空でない": "day IS NOT NULL",
+   "seller_id が空でない": "seller_id IS NOT NULL"
+  }
+ },
+ "shared_day_category": {
+  "table": "mart.shared_day_category",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.shared_day_category\n  (day date, category string, row_count bigint, item_amount bigint, total_amount bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT orders.day AS day,\n       listings.category AS category,\n       count(*) AS row_count,\n       sum(orders.item_amount) AS item_amount,\n       sum(orders.total_amount) AS total_amount\nFROM shiosai.market.orders AS orders\nJOIN shiosai.market.listings AS listings\n  ON orders.listing_id = listings.listing_id\nWHERE orders.day BETWEEN :first AND :last\n  AND orders.status <> 'cancelled'\nGROUP BY orders.day, listings.category",
+  "checks": {
+   "day が空でない": "day IS NOT NULL",
+   "category が空でない": "category IS NOT NULL"
+  }
+ },
+ "keiri_sales_by_day": {
+  "table": "mart.keiri_sales_by_day",
+  "partition": "sales_date",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.keiri_sales_by_day\n  (sales_date date, sales bigint)\nUSING iceberg\nPARTITIONED BY (sales_date)",
+  "sql": "SELECT daily_sales.day AS sales_date,\n       sum(daily_sales.amount) AS sales\nFROM shiosai.mart.daily_sales AS daily_sales\nWHERE daily_sales.day BETWEEN :first AND :last\nGROUP BY daily_sales.day",
+  "checks": {
+   "sales_date が空でない": "sales_date IS NOT NULL"
+  }
+ },
+ "daily_item_sales": {
+  "table": "mart.daily_item_sales",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.daily_item_sales\n  (day date, item_sales bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT seller_daily_sales.day AS day,\n       sum(seller_daily_sales.item_sales) AS item_sales\nFROM shiosai.mart.seller_daily_sales AS seller_daily_sales\nWHERE seller_daily_sales.day BETWEEN :first AND :last\nGROUP BY seller_daily_sales.day",
+  "checks": {
+   "day が空でない": "day IS NOT NULL"
+  }
+ },
+ "seller_monthly_sales": {
+  "table": "mart.seller_monthly_sales",
+  "partition": "month",
+  "monthly": true,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.seller_monthly_sales\n  (month date, seller_id bigint, item_sales bigint)\nUSING iceberg\nPARTITIONED BY (month)",
+  "sql": "SELECT CAST(date_trunc('month', seller_daily_sales.day) AS date) AS month,\n       seller_daily_sales.seller_id AS seller_id,\n       sum(seller_daily_sales.item_sales) AS item_sales\nFROM shiosai.mart.seller_daily_sales AS seller_daily_sales\nWHERE seller_daily_sales.day BETWEEN :first AND :last\nGROUP BY CAST(date_trunc('month', seller_daily_sales.day) AS date), seller_daily_sales.seller_id",
+  "checks": {
+   "month が空でない": "month IS NOT NULL",
+   "seller_id が空でない": "seller_id IS NOT NULL"
+  }
+ },
+ "shop_revenue": {
+  "table": "mart.shop_revenue",
+  "partition": "dt",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.shop_revenue\n  (shop bigint, dt date, revenue bigint)\nUSING iceberg\nPARTITIONED BY (dt)",
+  "sql": "SELECT seller_daily_sales.seller_id AS shop,\n       seller_daily_sales.day AS dt,\n       sum(seller_daily_sales.item_sales) AS revenue\nFROM shiosai.mart.seller_daily_sales AS seller_daily_sales\nWHERE seller_daily_sales.day BETWEEN :first AND :last\nGROUP BY seller_daily_sales.seller_id, seller_daily_sales.day",
+  "checks": {
+   "shop が空でない": "shop IS NOT NULL",
+   "dt が空でない": "dt IS NOT NULL"
+  }
+ },
+ "top_sellers": {
+  "table": "mart.top_sellers",
+  "partition": null,
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.top_sellers\n  (seller_id bigint, name string, item_sales bigint)\nUSING iceberg",
+  "sql": "SELECT seller_daily_sales.seller_id AS seller_id,\n       sellers.name AS name,\n       sum(seller_daily_sales.item_sales) AS item_sales\nFROM shiosai.mart.seller_daily_sales AS seller_daily_sales\nJOIN shiosai.market.sellers AS sellers\n  ON seller_daily_sales.seller_id = sellers.seller_id\nGROUP BY seller_daily_sales.seller_id, sellers.name",
+  "checks": {
+   "seller_id が空でない": "seller_id IS NOT NULL",
+   "name が空でない": "name IS NOT NULL"
+  }
+ },
+ "category_daily_sales": {
+  "table": "mart.category_daily_sales",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.category_daily_sales\n  (day date, category string, item_sales bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT shared_day_category.day AS day,\n       shared_day_category.category AS category,\n       sum(shared_day_category.item_amount) AS item_sales\nFROM shiosai.mart.shared_day_category AS shared_day_category\nWHERE shared_day_category.day BETWEEN :first AND :last\nGROUP BY shared_day_category.day, shared_day_category.category",
+  "checks": {
+   "day が空でない": "day IS NOT NULL",
+   "category が空でない": "category IS NOT NULL"
+  }
+ },
+ "daily_gmv": {
+  "table": "mart.daily_gmv",
+  "partition": "day",
+  "monthly": false,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.daily_gmv\n  (day date, category string, orders bigint, gmv bigint)\nUSING iceberg\nPARTITIONED BY (day)",
+  "sql": "SELECT shared_day_category.day AS day,\n       shared_day_category.category AS category,\n       sum(shared_day_category.row_count) AS orders,\n       sum(shared_day_category.total_amount) AS gmv\nFROM shiosai.mart.shared_day_category AS shared_day_category\nWHERE shared_day_category.day BETWEEN :first AND :last\nGROUP BY shared_day_category.day, shared_day_category.category",
+  "checks": {
+   "day が空でない": "day IS NOT NULL",
+   "category が空でない": "category IS NOT NULL"
+  }
+ },
+ "category_monthly_sales": {
+  "table": "mart.category_monthly_sales",
+  "partition": "month",
+  "monthly": true,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.category_monthly_sales\n  (month date, category string, item_sales bigint)\nUSING iceberg\nPARTITIONED BY (month)",
+  "sql": "SELECT CAST(date_trunc('month', category_daily_sales.day) AS date) AS month,\n       category_daily_sales.category AS category,\n       sum(category_daily_sales.item_sales) AS item_sales\nFROM shiosai.mart.category_daily_sales AS category_daily_sales\nWHERE category_daily_sales.day BETWEEN :first AND :last\nGROUP BY CAST(date_trunc('month', category_daily_sales.day) AS date), category_daily_sales.category",
+  "checks": {
+   "month が空でない": "month IS NOT NULL",
+   "category が空でない": "category IS NOT NULL"
+  }
+ },
+ "finance_report": {
+  "table": "mart.finance_report",
+  "partition": "month",
+  "monthly": true,
+  "create": "CREATE TABLE IF NOT EXISTS shiosai.mart.finance_report\n  (month date, gmv bigint)\nUSING iceberg\nPARTITIONED BY (month)",
+  "sql": "SELECT CAST(date_trunc('month', daily_gmv.day) AS date) AS month,\n       sum(daily_gmv.gmv) AS gmv\nFROM shiosai.mart.daily_gmv AS daily_gmv\nWHERE daily_gmv.day BETWEEN :first AND :last\nGROUP BY CAST(date_trunc('month', daily_gmv.day) AS date)",
+  "checks": {
+   "month が空でない": "month IS NOT NULL"
+  }
+ }
+}

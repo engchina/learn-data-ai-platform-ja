@@ -1,0 +1,9 @@
+# Tempo の設定（第49章）
+server: {http_listen_port: 3200}
+distributor:
+  receivers: {otlp: {protocols: {http: {endpoint: 0.0.0.0:4318}}}}
+storage:
+  trace: {backend: local, wal: {path: /data/wal}, local: {path: /data/blocks}}
+backend_worker:
+  compaction: {block_retention: 72h}      # 3 日で消す
+usage_report: {reporting_enabled: false}

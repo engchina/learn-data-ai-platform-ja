@@ -1,0 +1,38 @@
+# トレースの置き場所。一つの Pod で、すべての役を動かす（第49章）
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: tempo}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: tempo}
+spec:
+  selector: {app: tempo}
+  ports: [{name: http, port: 3200}, {name: otlp, port: 4318}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tempo}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: tempo}}
+  template:
+    metadata: {labels: {app: tempo}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001}
+      containers:
+        - name: tempo
+          image: grafana/tempo:3.1.2
+          args: [-target=all, -config.file=/etc/tempo/tempo.yml]
+          readinessProbe: {httpGet: {path: /ready, port: 3200}, periodSeconds: 3}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 1Gi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/tempo}
+            - {name: data, mountPath: /data}
+      volumes:
+        - {name: config, configMap: {name: tempo}}
+        - {name: data, persistentVolumeClaim: {claimName: tempo}}

@@ -1,0 +1,49 @@
+# 第24章：もう一つの拠点 shiosai-b。Kafka 3 台と、A から写してくる MirrorMaker 2
+# 二つ目の kind は、本書の端末では同時に動かせないので、Docker だけで建てる
+name: shiosai-b
+x-kafka: &kafka
+  image: apache/kafka:4.4.0
+  mem_limit: 1g
+  environment: &env
+    CLUSTER_ID: c2hpb3NhaS1iLTAwMDAwMA
+    KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+    KAFKA_PROCESS_ROLES: controller,broker
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@shiosai-b-1:9093,2@shiosai-b-2:9093,3@shiosai-b-3:9093
+    KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_LOG_DIRS: /var/lib/kafka/data
+    KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+    KAFKA_MIN_INSYNC_REPLICAS: 2
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+    KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+services:
+  kafka1:
+    <<: *kafka
+    container_name: shiosai-b-1
+    environment: {<<: *env, KAFKA_NODE_ID: 1, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://shiosai-b-1:9092"}
+    volumes: [data1:/var/lib/kafka/data]
+  kafka2:
+    <<: *kafka
+    container_name: shiosai-b-2
+    environment: {<<: *env, KAFKA_NODE_ID: 2, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://shiosai-b-2:9092"}
+    volumes: [data2:/var/lib/kafka/data]
+  kafka3:
+    <<: *kafka
+    container_name: shiosai-b-3
+    environment: {<<: *env, KAFKA_NODE_ID: 3, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://shiosai-b-3:9092"}
+    volumes: [data3:/var/lib/kafka/data]
+  mirror:                               # 写す係は、写す先の側に置く
+    image: apache/kafka:4.4.0
+    container_name: shiosai-b-mirror
+    profiles: [mirror]
+    mem_limit: 1g
+    environment: {KAFKA_HEAP_OPTS: -Xms256m -Xmx512m, A_LOGIN: "${A_LOGIN:-}"}
+    volumes: ["./${MIRROR:-mirror.properties}:/mirror.properties:ro"]
+    # 接続のパスワードは、環境変数から読む（KAFKA の config.providers）
+    command: [/opt/kafka/bin/connect-mirror-maker.sh, /mirror.properties]
+volumes: {data1: {}, data2: {}, data3: {}}
+networks:
+  default: {name: kind, external: true}  # Pod からも、名前で届く

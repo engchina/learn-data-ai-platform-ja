@@ -1,0 +1,9 @@
+# 第22章：階層型ストレージの設定を外す。null にした項目は、消える
+spec:
+  kafka:
+    image: null
+    tieredStorage: null
+    template:
+      kafkaContainer: null
+    config:
+      rlmm.config.remote.log.metadata.topic.replication.factor: null

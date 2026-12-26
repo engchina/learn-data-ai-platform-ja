@@ -1,0 +1,33 @@
+# 第30章：Fluss からレイクへ移すジョブだけを動かす Flink
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: tiering
+spec:
+  image: shiosai-flink-tiering:2.2.2
+  flinkVersion: v2_2
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "2"
+    parallelism.default: "2"
+    # 試しなので、動いているジョブがあっても、消せるようにする
+    kubernetes.operator.session.block-on-unmanaged-jobs: "false"
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+  jobManager:
+    resource: {cpu: 0.5, memory: 1536m}
+  taskManager:
+    resource: {cpu: 1, memory: 2048m}
+  podTemplate:
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - {name: AWS_REGION, value: us-east-1}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+            - name: POLARIS_CREDENTIAL
+              valueFrom: {secretKeyRef: {name: three-catalogs, key: credential}}

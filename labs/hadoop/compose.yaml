@@ -1,0 +1,168 @@
+# 第7〜12章：二重化した HDFS。DataNode とボリュームは第6章のものを引き継ぐ。
+# 版と起動の指定は、第11章で環境変数（NN1_VERSION など）から変える。省くと 3.4.3
+# 章が進むと、profile で部品を足す：yarn（第8章）、spark（第9章）、dn4（第11章）
+name: shiosai-hdfs
+x-node: &node
+  build: .
+  image: shiosai-hadoop:3.4.3
+  environment: { HADOOP_HEAPSIZE_MAX: 512m, TZ: Asia/Tokyo }
+  mem_limit: 1g
+x-conf:
+  - &conf-core ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+  - &conf-hdfs ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+  - &conf-yarn ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+  - &conf-mapred ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+  - &labs ../:/labs:ro   # labs/ を、コンテナーの中から読めるようにする
+x-zk: &zk
+  image: zookeeper:3.9.7-jre-17
+  environment: &zkenv
+    ZOO_SERVERS: server.1=zk1:2888:3888;2181 server.2=zk2:2888:3888;2181 server.3=zk3:2888:3888;2181
+    TZ: Asia/Tokyo
+  mem_limit: 512m
+services:
+  nn1:
+    <<: *node
+    container_name: shiosai-nn1
+    hostname: nn1
+    image: shiosai-hadoop:${NN1_VERSION:-3.4.3}
+    command: /labs/hadoop/namenode.sh ${NN1_START:-}
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: [*conf-core, *conf-hdfs, *labs, "nn1:/data"]
+  nn2:
+    <<: *node
+    container_name: shiosai-nn2
+    hostname: nn2
+    image: shiosai-hadoop:${NN2_VERSION:-3.4.3}
+    command: /labs/hadoop/namenode.sh ${NN2_START:-}
+    ports: ["127.0.0.1:9871:9870"]
+    volumes: [*conf-core, *conf-hdfs, *labs, "nn2:/data"]
+  jn1: &jn
+    <<: *node
+    container_name: shiosai-jn1
+    hostname: jn1
+    command: hdfs journalnode
+    volumes: [*conf-core, *conf-hdfs, "jn1:/data"]
+  jn2:
+    <<: *jn
+    container_name: shiosai-jn2
+    hostname: jn2
+    volumes: [*conf-core, *conf-hdfs, "jn2:/data"]
+  jn3:
+    <<: *jn
+    container_name: shiosai-jn3
+    hostname: jn3
+    volumes: [*conf-core, *conf-hdfs, "jn3:/data"]
+  zk1:
+    <<: *zk
+    container_name: shiosai-zk1
+    hostname: zk1
+    environment: { <<: *zkenv, ZOO_MY_ID: 1 }
+    volumes: ["zk1:/data", "zk1-log:/datalog"]
+  zk2:
+    <<: *zk
+    container_name: shiosai-zk2
+    hostname: zk2
+    environment: { <<: *zkenv, ZOO_MY_ID: 2 }
+    volumes: ["zk2:/data", "zk2-log:/datalog"]
+  zk3:
+    <<: *zk
+    container_name: shiosai-zk3
+    hostname: zk3
+    environment: { <<: *zkenv, ZOO_MY_ID: 3 }
+    volumes: ["zk3:/data", "zk3-log:/datalog"]
+  dn1: &dn
+    <<: *node
+    container_name: shiosai-dn1
+    hostname: dn1
+    image: shiosai-hadoop:${DN1_VERSION:-3.4.3}
+    command: hdfs datanode ${DN_START:-}
+    environment: { HADOOP_HEAPSIZE_MAX: 512m, TZ: Asia/Tokyo, RESERVED_PCT: "${RESERVED_PCT:-0}" }
+    volumes: [*conf-core, *conf-hdfs, *labs, "dn1:/data"]
+  dn2:
+    <<: *dn
+    container_name: shiosai-dn2
+    hostname: dn2
+    image: shiosai-hadoop:${DN2_VERSION:-3.4.3}
+    volumes: [*conf-core, *conf-hdfs, *labs, "dn2:/data"]
+  dn3:
+    <<: *dn
+    container_name: shiosai-dn3
+    hostname: dn3
+    image: shiosai-hadoop:${DN3_VERSION:-3.4.3}
+    volumes: [*conf-core, *conf-hdfs, *labs, "dn3:/data"]
+  dn4:
+    <<: *dn
+    profiles: [dn4]
+    container_name: shiosai-dn4
+    hostname: dn4
+    image: shiosai-hadoop:${DN4_VERSION:-3.4.3}
+    volumes: [*conf-core, *conf-hdfs, *labs, "dn4:/data"]
+  client:
+    <<: *node
+    container_name: shiosai-client
+    hostname: client
+    command: sleep infinity
+    environment:
+      TZ: Asia/Tokyo
+      HADOOP_CLIENT_OPTS: -Xmx512m -Dlog4j.configuration=file:/labs/hadoop/client-log4j.properties
+    volumes: [*conf-core, *conf-hdfs, *conf-yarn, *conf-mapred, *labs, "../../data/out:/out:ro"]
+
+  rm:
+    <<: *node
+    profiles: [yarn]
+    container_name: shiosai-rm
+    hostname: rm
+    command: yarn resourcemanager
+    ports: ["127.0.0.1:8088:8088"]
+    # キューの設定は、動かしたまま読み直せるように、ディレクトリごと見せる
+    environment: { HADOOP_HEAPSIZE_MAX: 512m, TZ: Asia/Tokyo, HADOOP_CONF_DIR: /conf }
+    volumes: ["./conf-rm:/conf:ro"]
+  # NodeManager は、DataNode と同じ名前と通信の口を使う（同じノードで二つを動かすのと同じ形）
+  nm1: &nm
+    <<: *node
+    profiles: [yarn]
+    container_name: shiosai-nm1
+    network_mode: service:dn1
+    command: yarn nodemanager
+    mem_limit: 10g
+    volumes: [*conf-core, *conf-hdfs, *conf-yarn, *conf-mapred, *labs]
+  nm2:
+    <<: *nm
+    container_name: shiosai-nm2
+    network_mode: service:dn2
+  nm3:
+    <<: *nm
+    container_name: shiosai-nm3
+    network_mode: service:dn3
+  # Spark のコマンドを打つ場所。ふだんは、終わったジョブの履歴の画面（18080）を出している
+  spark:
+    image: apache/spark:4.1.4-scala2.13-java17-python3-ubuntu
+    profiles: [spark]
+    container_name: shiosai-spark
+    hostname: spark
+    entrypoint: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.history.HistoryServer"]
+    ports: ["127.0.0.1:4040:4040", "127.0.0.1:18080:18080"]
+    environment:
+      TZ: Asia/Tokyo
+      HADOOP_USER_NAME: hadoop   # どの利用者のジョブの記録も読めるように、管理者として動かす
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      SPARK_CONF_DIR: /labs/hadoop/spark
+      PATH: /opt/spark/bin:/opt/java/openjdk/bin:/usr/local/bin:/usr/bin:/bin
+    mem_limit: 6g
+    volumes: [*conf-core, *conf-hdfs, *conf-yarn, *conf-mapred, *labs]
+volumes:
+  nn1: { name: shiosai-hdfs-nn1 }
+  nn2: { name: shiosai-hdfs-nn2 }
+  jn1: { name: shiosai-hdfs-jn1 }
+  jn2: { name: shiosai-hdfs-jn2 }
+  jn3: { name: shiosai-hdfs-jn3 }
+  zk1: { name: shiosai-hdfs-zk1 }
+  zk2: { name: shiosai-hdfs-zk2 }
+  zk3: { name: shiosai-hdfs-zk3 }
+  zk1-log: { name: shiosai-hdfs-zk1-log }
+  zk2-log: { name: shiosai-hdfs-zk2-log }
+  zk3-log: { name: shiosai-hdfs-zk3-log }
+  dn1: { name: shiosai-hdfs-dn1 }
+  dn2: { name: shiosai-hdfs-dn2 }
+  dn3: { name: shiosai-hdfs-dn3 }
+  dn4: { name: shiosai-hdfs-dn4 }

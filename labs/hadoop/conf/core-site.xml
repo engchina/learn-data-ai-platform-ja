@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- NameNode の名前ではなく、二台をまとめた名前 shiosai を使う -->
+  <property><name>fs.defaultFS</name><value>hdfs://shiosai</value></property>
+  <property><name>ha.zookeeper.quorum</name><value>zk1:2181,zk2:2181,zk3:2181</value></property>
+  <!-- 画面を開いた人を、hadoop として扱う（演習のため。仕事では使わない） -->
+  <property><name>hadoop.http.staticuser.user</name><value>hadoop</value></property>
+  <!-- 第17章：画面と同じポートの /prom で、Prometheus の形の指標を出す（既定は false） -->
+  <property><name>hadoop.prometheus.endpoint.enabled</name><value>true</value></property>
+</configuration>

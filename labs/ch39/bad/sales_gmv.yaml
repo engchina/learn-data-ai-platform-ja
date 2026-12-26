@@ -1,0 +1,8 @@
+name: sales_gmv
+label: 流通総額
+owner: 営業
+unit: 円
+description: 営業の画面に出す流通総額
+source: orders
+value: {sum: total_amount}
+axes: [day]

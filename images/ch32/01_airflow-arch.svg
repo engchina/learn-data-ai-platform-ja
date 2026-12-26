@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="660" fill="#fff"/>
+  <rect x="20" y="30" width="170" height="70" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="105.0" y="59.4" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">あなた</text>
+  <text x="105.0" y="82.7" font-size="15" text-anchor="middle" fill="#2b2b2b">画面と API</text>
+  <rect x="20" y="165" width="170" height="80" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="105.0" y="199.4" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">DAG のファイル</text>
+  <text x="105.0" y="222.7" font-size="15" text-anchor="middle" fill="#2b2b2b">ConfigMap</text>
+  <rect x="290" y="20" width="260" height="90" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="420.0" y="48.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">API サーバー</text>
+  <text x="420.0" y="72.2" font-size="15" text-anchor="middle" fill="#2b2b2b">画面と API。タスクの</text>
+  <text x="420.0" y="94.7" font-size="15" text-anchor="middle" fill="#2b2b2b">窓口も兼ねる</text>
+  <rect x="290" y="160" width="260" height="90" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="420.0" y="188.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">DAG プロセッサー</text>
+  <text x="420.0" y="212.2" font-size="15" text-anchor="middle" fill="#2b2b2b">ファイルを読み、</text>
+  <text x="420.0" y="234.7" font-size="15" text-anchor="middle" fill="#2b2b2b">DAG の形を DB に書く</text>
+  <rect x="290" y="300" width="260" height="90" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="420.0" y="328.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">トリガラー</text>
+  <text x="420.0" y="352.2" font-size="15" text-anchor="middle" fill="#2b2b2b">外の仕事が終わるのを、</text>
+  <text x="420.0" y="374.7" font-size="15" text-anchor="middle" fill="#2b2b2b">まとめて待つ</text>
+  <rect x="290" y="450" width="260" height="90" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="420.0" y="478.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">スケジューラー</text>
+  <text x="420.0" y="502.2" font-size="15" text-anchor="middle" fill="#2b2b2b">始める時刻と順番を決め、</text>
+  <text x="420.0" y="524.7" font-size="15" text-anchor="middle" fill="#2b2b2b">Pod を作らせる</text>
+  <rect x="690" y="110" width="270" height="290" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="825.0" y="227.2" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">PostgreSQL</text>
+  <text x="825.0" y="250.9" font-size="15" text-anchor="middle" fill="#2b2b2b">DAG の形</text>
+  <text x="825.0" y="273.4" font-size="15" text-anchor="middle" fill="#2b2b2b">実行とタスクの状態</text>
+  <text x="825.0" y="295.9" font-size="15" text-anchor="middle" fill="#2b2b2b">接続の情報</text>
+  <rect x="690" y="450" width="270" height="90" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="825.0" y="478.4" font-size="18" font-weight="bold" text-anchor="middle" fill="#2b2b2b">タスクの Pod</text>
+  <text x="825.0" y="502.2" font-size="15" text-anchor="middle" fill="#2b2b2b">一つのタスクに一つ。</text>
+  <text x="825.0" y="524.7" font-size="15" text-anchor="middle" fill="#2b2b2b">終わると消える</text>
+  <rect x="690" y="580" width="270" height="65" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="825.0" y="606.9" font-size="17" font-weight="bold" text-anchor="middle" fill="#2b2b2b">RustFS</text>
+  <text x="825.0" y="630.2" font-size="15" text-anchor="middle" fill="#2b2b2b">タスクのログ</text>
+  <path d="M190,65 L286,65" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M190,205 L286,205" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,85 L620,85 L620,150 L686,150" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,205 L686,205" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,335 L686,335" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,470 L620,470 L620,375 L686,375" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+  <path d="M550,505 L686,505" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="618" y="528.0" font-size="14.5" text-anchor="middle" fill="#C74634">Kubernetes に</text>
+  <text x="618" y="549.025" font-size="14.5" text-anchor="middle" fill="#C74634">頼んで作る</text>
+  <path d="M960,495 L984,495 L984,50 L554,50" fill="none" stroke="#C74634" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="768" y="38.0" font-size="14.5" text-anchor="middle" fill="#C74634">状態・接続の情報・結果のやりとりは、API サーバーだけと行う</text>
+  <path d="M825,540 L825,576" fill="none" stroke="#2b2b2b" stroke-width="2.2" marker-end="url(#k)"/>
+</svg>

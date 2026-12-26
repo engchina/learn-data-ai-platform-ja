@@ -1,0 +1,38 @@
+# 第50章：診断する AI の身分。見ることだけができる。Secret は見えない
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: diagnose, namespace: shop}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: shiosai-diagnose-view}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}     # Kubernetes に、はじめからある役割
+subjects: [{kind: ServiceAccount, name: diagnose, namespace: shop}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: diagnose-telemetry, namespace: monitoring}
+rules:                       # Prometheus、Tempo、Loki に聞く
+  - apiGroups: [""]
+    resources: [services/proxy]
+    resourceNames: ["prometheus:9090", "tempo:3200", "loki:3100", "alertmanager:9093"]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: diagnose-telemetry, namespace: monitoring}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: diagnose-telemetry}
+subjects: [{kind: ServiceAccount, name: diagnose, namespace: shop}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: shiosai-diagnose-custom}
+rules:                       # Flink と Kafka の宣言
+  - {apiGroups: [flink.apache.org], resources: [flinkdeployments], verbs: [get, list]}
+  - {apiGroups: [kafka.strimzi.io], resources: [kafkas, kafkatopics, kafkausers], verbs: [get, list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: shiosai-diagnose-custom}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: shiosai-diagnose-custom}
+subjects: [{kind: ServiceAccount, name: diagnose, namespace: shop}]

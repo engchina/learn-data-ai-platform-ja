@@ -1,0 +1,109 @@
+# 人が SQL で表を読む入口。TLS とパスワードで受け、見せてよいかを OPA に聞き、読んだことを audit に知らせる
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: trino}
+data:
+  node.properties: |
+    node.environment=shiosai
+    node.data-dir=/data/trino
+  jvm.config: |
+    -server
+    -Xmx1536m
+    -XX:+ExitOnOutOfMemoryError
+    -XX:ReservedCodeCacheSize=256M
+    -Djdk.attach.allowAttachSelf=true
+  config.properties: |
+    coordinator=true
+    node-scheduler.include-coordinator=true
+    discovery.uri=http://localhost:8080
+    http-server.http.port=8080
+    query.max-memory-per-node=512MB
+    http-server.https.enabled=true
+    http-server.https.port=8443
+    http-server.https.keystore.path=/etc/trino-secret/server.pem
+    http-server.authentication.type=PASSWORD
+    internal-communication.shared-secret=${ENV:SHARED_SECRET}
+    event-listener.config-files=/etc/trino/audit.properties
+  password-authenticator.properties: |
+    password-authenticator.name=file
+    file.password-file=/etc/trino-secret/password.db
+  access-control.properties: |
+    access-control.name=opa
+    opa.policy.uri=http://opa.governance:8181/v1/data/trino/allow
+    opa.policy.row-filters-uri=http://opa.governance:8181/v1/data/trino/rowFilters
+    opa.policy.batch-column-masking-uri=http://opa.governance:8181/v1/data/trino/batchColumnMasks
+    opa.identity.extra-credentials-keys=purpose
+  audit.properties: |
+    event-listener.name=http
+    http-event-listener.log-completed=true
+    http-event-listener.connect-ingest-uri=http://audit.governance:8000/trino
+    http-event-listener.connect-retry-count=5
+  shiosai.properties: |
+    connector.name=iceberg
+    iceberg.catalog.type=rest
+    iceberg.security=read_only
+    iceberg.rest-catalog.uri=http://polaris:8181/api/catalog
+    iceberg.rest-catalog.warehouse=shiosai
+    iceberg.rest-catalog.security=OAUTH2
+    iceberg.rest-catalog.oauth2.credential=${ENV:POLARIS_CREDENTIAL}
+    iceberg.rest-catalog.oauth2.scope=PRINCIPAL_ROLE:ALL
+    iceberg.rest-catalog.oauth2.server-uri=http://polaris:8181/api/catalog/v1/oauth/tokens
+    iceberg.rest-catalog.vended-credentials-enabled=true
+    fs.s3.enabled=true
+    s3.endpoint=http://rustfs-svc:9000
+    s3.region=us-east-1
+    s3.path-style-access=true
+---
+apiVersion: v1
+kind: Service
+metadata: {name: trino}
+spec:
+  selector: {app: trino}
+  ports: [{port: 8443}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: trino}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: trino}}
+  template:
+    metadata: {labels: {app: trino}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: trino
+          image: trinodb/trino:484
+          env:
+            - name: POLARIS_CREDENTIAL
+              valueFrom: {secretKeyRef: {name: polaris-trino, key: credential}}
+            - name: SHARED_SECRET
+              valueFrom: {secretKeyRef: {name: trino, key: shared-secret}}
+          ports: [{containerPort: 8443}]
+          readinessProbe:
+            httpGet: {path: /v1/info, port: 8443, scheme: HTTPS}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {memory: 2560Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/trino}
+            - {name: secret, mountPath: /etc/trino-secret, readOnly: true}
+            - {name: ca, mountPath: /etc/trino-ca, readOnly: true}     # 中から CLI でつなぐとき、証明書を確かめる
+      volumes:
+        - name: config
+          configMap:
+            name: trino
+            items:
+              - {key: node.properties, path: node.properties}
+              - {key: jvm.config, path: jvm.config}
+              - {key: config.properties, path: config.properties}
+              - {key: password-authenticator.properties, path: password-authenticator.properties}
+              - {key: access-control.properties, path: access-control.properties}
+              - {key: audit.properties, path: audit.properties}
+              - {key: shiosai.properties, path: catalog/shiosai.properties}
+        - name: secret
+          secret: {secretName: trino, defaultMode: 0440}
+        - name: ca
+          secret: {secretName: trino-ca}

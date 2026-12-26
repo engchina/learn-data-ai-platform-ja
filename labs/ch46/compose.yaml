@@ -1,0 +1,41 @@
+# 第46章：vLLM と、数字を集めて見せる Prometheus・Grafana（画面は、この端末からだけ開ける）
+name: shiosai-ch46
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.35.0
+    container_name: shiosai-ch46-vllm
+    command: ${VLLM_ARGS:-/models/0.6b}
+    # WSL2 では、GPU の入口（/dev/dxg）と、Windows のドライバーのファイルを渡す
+    devices: ["/dev/dxg:/dev/dxg"]
+    environment:
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+      VLLM_CACHE_ROOT: /models/.vllm  # コンパイルした結果の置き場所
+      HF_HUB_OFFLINE: "1"              # 外へ確かめに行かない
+      VLLM_NO_USAGE_STATS: "1"         # 使い方の統計を送らない
+    volumes: ["/usr/lib/wsl:/usr/lib/wsl:ro", "models:/models"]
+    ports: ["127.0.0.1:8046:8000"]
+    shm_size: 1gb
+    cpus: 4
+    mem_limit: 10g
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    container_name: shiosai-ch46-prometheus
+    volumes: ["./prometheus.yaml:/etc/prometheus/prometheus.yml:ro", "metrics:/prometheus"]
+    ports: ["127.0.0.1:9046:9090"]
+  grafana:
+    image: grafana/grafana:13.4.1
+    container_name: shiosai-ch46-grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"      # ログインなしで見るだけ
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_USERS_DEFAULT_LANGUAGE: ja-JP
+    volumes:
+      - ./grafana/datasource.yaml:/etc/grafana/provisioning/datasources/shiosai.yaml:ro
+      - ./grafana/provider.yaml:/etc/grafana/provisioning/dashboards/shiosai.yaml:ro
+      - ./grafana/vllm.json:/dashboards/vllm.json:ro
+    ports: ["127.0.0.1:3046:3000"]
+volumes:
+  metrics: {name: shiosai-ch46-metrics}
+  models: {name: shiosai-ch46-models}

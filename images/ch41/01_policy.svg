@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="560" fill="#fff"/>
+  <text x="125.0" y="32" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">だれが、何のために</text>
+  <text x="125.0" y="54" font-size="14" text-anchor="middle" fill="#2b2b2b">利用者と、名乗った目的</text>
+  <text x="335.0" y="32" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">個人</text>
+  <text x="335.0" y="54" font-size="14" text-anchor="middle" fill="#2b2b2b">氏名、メール、電話</text>
+  <text x="535.0" y="32" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">組み合わせ</text>
+  <text x="535.0" y="54" font-size="14" text-anchor="middle" fill="#2b2b2b">生まれた年、登録した日</text>
+  <text x="720.0" y="32" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">番号・一般</text>
+  <text x="720.0" y="54" font-size="14" text-anchor="middle" fill="#2b2b2b">地域、注文の番号など</text>
+  <text x="895.0" y="32" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見える行</text>
+  <text x="895.0" y="54" font-size="14" text-anchor="middle" fill="#2b2b2b">internal.users</text>
+  <rect x="20" y="75" width="210" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="106.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">analyst</text>
+  <text x="125.0" y="128.6" font-size="14" text-anchor="middle" fill="#2b2b2b">目的は問わない</text>
+  <rect x="240" y="75" width="190" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="335.0" y="117.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">隠す（NULL）</text>
+  <rect x="440" y="75" width="190" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="535.0" y="117.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">粗くする</text>
+  <rect x="640" y="75" width="160" height="74" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="720.0" y="117.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見せる</text>
+  <rect x="810" y="75" width="170" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="895.0" y="117.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">全国</text>
+  <rect x="20" y="163" width="210" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="194.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">support</text>
+  <text x="125.0" y="216.6" font-size="14" text-anchor="middle" fill="#2b2b2b">目的なし</text>
+  <rect x="240" y="163" width="190" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="335.0" y="205.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">隠す（NULL）</text>
+  <rect x="440" y="163" width="190" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="535.0" y="205.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">粗くする</text>
+  <rect x="640" y="163" width="160" height="74" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="720.0" y="205.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見せる</text>
+  <rect x="810" y="163" width="170" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="895.0" y="205.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">大阪府と兵庫県</text>
+  <rect x="20" y="251" width="210" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="282.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">support</text>
+  <text x="125.0" y="304.6" font-size="14" text-anchor="middle" fill="#2b2b2b">目的 inquiry</text>
+  <rect x="240" y="251" width="190" height="74" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="335.0" y="293.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見せる</text>
+  <rect x="440" y="251" width="190" height="74" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="535.0" y="293.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見せる</text>
+  <rect x="640" y="251" width="160" height="74" rx="8" fill="#fbeeea" stroke="#C74634" stroke-width="1.6"/>
+  <text x="720.0" y="293.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">見せる</text>
+  <rect x="810" y="251" width="170" height="74" rx="8" fill="#ffffff" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="895.0" y="293.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">大阪府と兵庫県</text>
+  <rect x="20" y="339" width="210" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="125.0" y="370.8" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">accountant</text>
+  <text x="125.0" y="392.6" font-size="14" text-anchor="middle" fill="#2b2b2b">目的は問わない</text>
+  <rect x="240" y="339" width="190" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="335.0" y="381.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">断る</text>
+  <rect x="440" y="339" width="190" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="535.0" y="381.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">断る</text>
+  <rect x="640" y="339" width="160" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="720.0" y="381.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">断る</text>
+  <rect x="810" y="339" width="170" height="74" rx="8" fill="#f7f3f1" stroke="#8a7f7a" stroke-width="1.6"/>
+  <text x="895.0" y="381.3" font-size="16" font-weight="bold" text-anchor="middle" fill="#2b2b2b">なし</text>
+  <text x="20" y="460" font-size="15" text-anchor="start" fill="#2b2b2b">分類のない列は、だれにも見せない（NULL）。登録のない利用者と、書き込みは、断る。</text>
+  <text x="20" y="488" font-size="15" text-anchor="start" fill="#2b2b2b">accountant は、mart の表なら読める。mart.top_sellers の name（個人）は、ここでも隠す。</text>
+  <text x="20" y="516" font-size="15" text-anchor="start" fill="#2b2b2b">粗くする：生まれた年は 10 年ごと、登録した日は年の初めの日にする。</text>
+</svg>

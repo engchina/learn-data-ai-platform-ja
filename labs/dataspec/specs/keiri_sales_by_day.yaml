@@ -1,0 +1,8 @@
+name: keiri_sales_by_day
+owner: 経理
+description: 日ごとの売上
+source: orders
+partition: sales_date
+columns:
+  sales_date: {key: day}
+  sales:      {sum: total_amount}

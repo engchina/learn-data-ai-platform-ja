@@ -1,0 +1,29 @@
+# Airflow が、名前空間 lakehouse に Spark のドライバーを出すための権限
+# タスクの Pod：ドライバーを作り、様子とログを見て、終わったら消す
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: airflow-spark-submit}
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [create, get, delete]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: airflow-spark-submit}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: airflow-spark-submit}
+subjects:
+  - {kind: ServiceAccount, name: airflow-worker-kubernetes, namespace: airflow}
+---
+# トリガラー：終わったかを見る。人が止めたときだけ、消す
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: airflow-spark-watch}
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [get, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: airflow-spark-watch}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: airflow-spark-watch}
+subjects:
+  - {kind: ServiceAccount, name: airflow-triggerer, namespace: airflow}

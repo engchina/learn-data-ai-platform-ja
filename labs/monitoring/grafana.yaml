@@ -1,0 +1,46 @@
+# Grafana。データの読み先と画面はファイルから入れるので、ボリュームは持たない
+apiVersion: v1
+kind: Service
+metadata: {name: grafana}
+spec:
+  selector: {app: grafana}
+  ports: [{port: 3000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana}
+spec:
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata: {labels: {app: grafana}}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:13.4.1
+          env:
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "true"}       # 見るだけなら、ログインしなくてよい（演習のため）
+            - {name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Viewer}
+            - {name: GF_USERS_DEFAULT_LANGUAGE, value: ja-JP}
+            - {name: GF_USERS_DEFAULT_THEME, value: light}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}  # 使い方の統計を、外へ送らない
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES, value: "false"}
+            - {name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH, value: /var/lib/grafana/dashboards/platform.json}
+            # 指標の API（第39章）を読む部品。取れなくても、ほかの画面は動く
+            - name: GF_PLUGINS_PREINSTALL
+              value: yesoreyeram-infinity-datasource@4.1.9
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: grafana-admin, key: password}}
+          ports: [{containerPort: 3000}]
+          readinessProbe: {httpGet: {path: /api/health, port: 3000}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: datasource, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: provider, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: dashboards, mountPath: /var/lib/grafana/dashboards}
+      volumes:
+        - {name: datasource, configMap: {name: grafana-provisioning, items: [{key: datasource.yml, path: datasource.yml}]}}
+        - {name: provider, configMap: {name: grafana-provisioning, items: [{key: dashboards.yml, path: dashboards.yml}]}}
+        - {name: dashboards, configMap: {name: grafana-dashboards}}

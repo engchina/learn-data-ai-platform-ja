@@ -1,0 +1,27 @@
+# トレース、指標、ログを受け取り、置き場所へ分ける（第49章）
+apiVersion: v1
+kind: Service
+metadata: {name: otel-collector}
+spec:
+  selector: {app: otel-collector}
+  ports: [{port: 4318}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: otel-collector}
+spec:
+  selector: {matchLabels: {app: otel-collector}}
+  template:
+    metadata:
+      labels: {app: otel-collector}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8889"}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: collector
+          image: otel/opentelemetry-collector-contrib:0.167.0
+          args: [--config=/etc/collector/collector.yml]
+          readinessProbe: {httpGet: {path: /, port: 13133}, periodSeconds: 3}
+          resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 384Mi}}
+          volumeMounts: [{name: config, mountPath: /etc/collector}]
+      volumes: [{name: config, configMap: {name: otel-collector}}]

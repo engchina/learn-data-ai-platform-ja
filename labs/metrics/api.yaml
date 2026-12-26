@@ -1,0 +1,29 @@
+# 指標を配る API（第39章）。利用者 metrics は、mart の表を読むことだけができる
+apiVersion: v1
+kind: Service
+metadata: {name: metrics-api}
+spec:
+  selector: {app: metrics-api}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: metrics-api}
+spec:
+  selector: {matchLabels: {app: metrics-api}}
+  template:
+    metadata: {labels: {app: metrics-api}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: shiosai-metrics-api:1
+          env:
+            - {name: AWS_REGION, value: us-east-1}
+            - name: POLARIS_CREDENTIAL
+              valueFrom: {secretKeyRef: {name: polaris-metrics, key: credential}}
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}

@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - {name: Prometheus, uid: prometheus, type: prometheus, url: "http://prometheus:9090", isDefault: true, jsonData: {timeInterval: 15s, exemplarTraceIdDestinations: [{name: trace_id, url: "/d/order?var-trace=$${__value.raw}", urlDisplayLabel: このトレースを開く}]}}
+  # 指標の API（第39章）。JSON を返す API を読む部品 Infinity を使う
+  - name: 指標
+    uid: metrics-api
+    type: yesoreyeram-infinity-datasource
+    jsonData: {allowedHosts: ["http://metrics-api.lakehouse:8000"]}
+  # モデルの監視（第47章）
+  - name: モデル
+    uid: ranker
+    type: yesoreyeram-infinity-datasource
+    jsonData: {allowedHosts: ["http://ranker.ml:8000"]}
+  # トレースとログ（第49章）
+  - {name: トレース, uid: tempo, type: tempo, url: "http://tempo:3200"}
+  - {name: ログ, uid: loki, type: loki, url: "http://loki:3100"}

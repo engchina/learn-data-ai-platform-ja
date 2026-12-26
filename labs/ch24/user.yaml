@@ -1,0 +1,17 @@
+# 第24章：写す係の利用者 mirror。読むことと、設定・読んだ位置を見ることだけができる
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: mirror
+  labels: {strimzi.io/cluster: shiosai-kafka}
+spec:
+  authentication: {type: scram-sha-512}
+  authorization:
+    type: simple
+    acls:
+      - resource: {type: topic, name: "*"}
+        operations: [Describe, DescribeConfigs, Read]
+      - resource: {type: group, name: "*"}
+        operations: [Describe]
+      - resource: {type: cluster}
+        operations: [Describe]

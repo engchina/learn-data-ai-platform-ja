@@ -1,0 +1,14 @@
+[
+  {"name": "daily_sales", "owner": "営業", "inputs": ["orders"], "sql": "SELECT substr(ordered_at, 1, 10) AS day, sum(total_amount) AS amount FROM orders GROUP BY substr(ordered_at, 1, 10)"},
+  {"name": "keiri_sales_by_day", "owner": "経理", "inputs": ["orders"], "sql": "SELECT substr(o.ordered_at, 1, 10) AS sales_date, sum(o.total_amount) AS sales FROM orders o GROUP BY substr(o.ordered_at, 1, 10)"},
+  {"name": "daily_gmv", "owner": "経営企画", "inputs": ["orders"], "sql": "SELECT substr(ordered_at, 1, 10) AS day, sum(total_amount) AS gmv FROM orders WHERE status <> 'cancelled' GROUP BY substr(ordered_at, 1, 10)"},
+  {"name": "daily_item_sales", "owner": "分析", "inputs": ["orders"], "sql": "SELECT substr(ordered_at, 1, 10) AS day, sum(item_amount) AS item_sales FROM orders WHERE status <> 'cancelled' GROUP BY substr(ordered_at, 1, 10)"},
+  {"name": "seller_daily_sales", "owner": "分析", "inputs": ["orders"], "sql": "SELECT substr(ordered_at, 1, 10) AS day, seller_id, sum(item_amount) AS item_sales FROM orders WHERE status <> 'cancelled' GROUP BY substr(ordered_at, 1, 10), seller_id"},
+  {"name": "shop_revenue", "owner": "出品者支援", "inputs": ["orders"], "sql": "SELECT seller_id AS shop, substr(ordered_at, 1, 10) AS dt, sum(item_amount) AS revenue FROM orders WHERE status <> 'cancelled' GROUP BY seller_id, substr(ordered_at, 1, 10)"},
+  {"name": "seller_monthly_sales", "owner": "出品者支援", "inputs": ["orders"], "sql": "SELECT substr(ordered_at, 1, 7) AS month, seller_id, sum(item_amount) AS item_sales FROM orders WHERE status <> 'cancelled' GROUP BY substr(ordered_at, 1, 7), seller_id"},
+  {"name": "category_daily_sales", "owner": "分析", "inputs": ["orders", "listings"], "sql": "SELECT substr(o.ordered_at, 1, 10) AS day, l.category, sum(o.item_amount) AS item_sales FROM orders o JOIN listings l ON o.listing_id = l.listing_id WHERE o.status <> 'cancelled' GROUP BY substr(o.ordered_at, 1, 10), l.category"},
+  {"name": "category_monthly_sales", "owner": "営業", "inputs": ["category_daily_sales"], "sql": "SELECT substr(day, 1, 7) AS month, category, sum(item_sales) AS item_sales FROM category_daily_sales GROUP BY substr(day, 1, 7), category"},
+  {"name": "top_sellers", "owner": "営業", "inputs": ["seller_daily_sales", "sellers"], "sql": "SELECT s.seller_id, s.name, sum(d.item_sales) AS item_sales FROM seller_daily_sales d JOIN sellers s ON d.seller_id = s.seller_id GROUP BY s.seller_id, s.name"},
+  {"name": "daily_clicks", "owner": "分析", "inputs": ["clicks"], "sql": "SELECT substr(event_time, 1, 10) AS day, type, count(DISTINCT event_id) AS events FROM clicks GROUP BY substr(event_time, 1, 10), type"},
+  {"name": "finance_report", "owner": "経理", "inputs": ["daily_gmv"], "sql": "SELECT substr(day, 1, 7) AS month, sum(gmv) AS gmv FROM daily_gmv GROUP BY substr(day, 1, 7)"}
+]

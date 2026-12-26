@@ -1,0 +1,76 @@
+# 規則を判断する OPA と、監査の記録を残す audit。データの置き場所とは、名前空間を分ける
+apiVersion: v1
+kind: Service
+metadata: {name: opa}
+spec:
+  selector: {app: opa}
+  ports: [{port: 8181}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: opa}
+spec:
+  selector: {matchLabels: {app: opa}}
+  template:
+    metadata: {labels: {app: opa}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: opa
+          image: openpolicyagent/opa:1.23.3
+          args:
+            - run
+            - --server
+            - --addr=0.0.0.0:8181
+            - --ignore=.*                       # ConfigMap の実体の、隠しフォルダーを二重に読まない
+            # 何を聞かれ、どう答えたかを、audit に送る
+            - --set=services.audit.url=http://audit:8000
+            - --set=decision_logs.service=audit
+            - --set=decision_logs.reporting.min_delay_seconds=1
+            - --set=decision_logs.reporting.max_delay_seconds=5
+            - /policy
+          ports: [{containerPort: 8181}]
+          readinessProbe: {httpGet: {path: /health, port: 8181}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts: [{name: policy, mountPath: /policy}]
+      volumes: [{name: policy, configMap: {name: opa-policy}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: audit}
+spec:
+  selector: {app: audit}
+  ports: [{port: 8000}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: audit}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: audit}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: audit}}
+  template:
+    metadata: {labels: {app: audit}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 1000, runAsNonRoot: true, fsGroup: 1000}
+      containers:
+        - name: audit
+          image: shiosai-audit:1
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /, port: 8000}, periodSeconds: 3}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts: [{name: data, mountPath: /audit}, {name: policy, mountPath: /policy}]
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: audit}}
+        - {name: policy, configMap: {name: opa-policy, items: [{key: columns.json, path: columns.json}]}}     # 列の分類

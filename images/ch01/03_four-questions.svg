@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="'Noto Sans CJK JP','Noto Sans JP','Yu Gothic',sans-serif" fill="#2b2b2b">
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C74634"/></marker></defs>
+  <rect width="1000" height="560" fill="#fff"/>
+  <rect x="20" y="20" width="470" height="245" rx="10" fill="#fff" stroke="#C74634" stroke-width="1.8"/>
+  <rect x="20" y="20" width="470" height="50" rx="10" fill="#fbeeea" stroke="#C74634" stroke-width="1.8"/>
+  <text x="38" y="53" font-size="22" font-weight="bold" fill="#C74634">信頼性</text>
+  <text x="38" y="106" font-size="19" font-weight="bold">止まったとき、何を失い、いつ戻るか</text>
+  <text x="38" y="142" font-size="15" font-weight="bold" fill="#6b5d57">測るもの</text>
+  <text x="120" y="142" font-size="16">失った件数、二重に数えた件数</text>
+  <text x="120" y="169" font-size="16">元に戻るまでの時間</text>
+  <path d="M38,192 L472,192" fill="none" stroke="#d8c6c0" stroke-width="1.2"/>
+  <text x="38" y="228" font-size="14.6">例：ブローカーを 1 台止めても、注文が 1 件も欠けない</text>
+  <rect x="510" y="20" width="470" height="245" rx="10" fill="#fff" stroke="#C74634" stroke-width="1.8"/>
+  <rect x="510" y="20" width="470" height="50" rx="10" fill="#fbeeea" stroke="#C74634" stroke-width="1.8"/>
+  <text x="528" y="53" font-size="22" font-weight="bold" fill="#C74634">拡張性</text>
+  <text x="528" y="106" font-size="19" font-weight="bold">量が 10 倍になったら、何を足すか</text>
+  <text x="528" y="142" font-size="15" font-weight="bold" fill="#6b5d57">測るもの</text>
+  <text x="610" y="142" font-size="16">台数を増やしたときの処理量</text>
+  <text x="610" y="169" font-size="16">止めずに増やせるか</text>
+  <path d="M528,192 L962,192" fill="none" stroke="#d8c6c0" stroke-width="1.2"/>
+  <text x="528" y="228" font-size="15">例：ワーカーを 2 倍にして、時間がどこまで縮むか</text>
+  <rect x="20" y="285" width="470" height="245" rx="10" fill="#fff" stroke="#C74634" stroke-width="1.8"/>
+  <rect x="20" y="285" width="470" height="50" rx="10" fill="#fbeeea" stroke="#C74634" stroke-width="1.8"/>
+  <text x="38" y="318" font-size="22" font-weight="bold" fill="#C74634">性能</text>
+  <text x="38" y="371" font-size="19" font-weight="bold">どこで待っているか</text>
+  <text x="38" y="407" font-size="15" font-weight="bold" fill="#6b5d57">測るもの</text>
+  <text x="120" y="407" font-size="16">処理量（1 秒あたりの件数）</text>
+  <text x="120" y="434" font-size="16">遅延（真ん中の値と、遅い方の値）</text>
+  <path d="M38,457 L472,457" fill="none" stroke="#d8c6c0" stroke-width="1.2"/>
+  <text x="38" y="493" font-size="15">例：遅いタスクが、どの出品者のデータを待っているか</text>
+  <rect x="510" y="285" width="470" height="245" rx="10" fill="#fff" stroke="#C74634" stroke-width="1.8"/>
+  <rect x="510" y="285" width="470" height="50" rx="10" fill="#fbeeea" stroke="#C74634" stroke-width="1.8"/>
+  <text x="528" y="318" font-size="22" font-weight="bold" fill="#C74634">費用</text>
+  <text x="528" y="371" font-size="19" font-weight="bold">そのために、何をどれだけ使ったか</text>
+  <text x="528" y="407" font-size="15" font-weight="bold" fill="#6b5d57">測るもの</text>
+  <text x="610" y="407" font-size="16">CPU 時間、メモリー、容量</text>
+  <text x="610" y="434" font-size="16">1 件あたり、1 ジョブあたりの量</text>
+  <path d="M528,457 L962,457" fill="none" stroke="#d8c6c0" stroke-width="1.2"/>
+  <text x="528" y="493" font-size="15">例：同じ結果を、半分の計算で出せないか</text>
+</svg>

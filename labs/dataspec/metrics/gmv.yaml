@@ -1,0 +1,10 @@
+name: gmv
+label: 流通総額
+owner: 経営企画
+unit: 円
+description: 取り消されていない注文の、商品・送料・税の合計
+source: orders
+join: {listings: listing_id}
+where: ["status <> 'cancelled'"]
+value: {sum: total_amount}
+axes: [day, category]

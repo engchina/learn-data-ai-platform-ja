@@ -1,0 +1,80 @@
+# 第50章：照合する係（gmv-audit）、知らせの受け口（pager）、注文を流し続ける客（buyer）
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gmv-audit}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: gmv-audit}}
+  template:
+    metadata: {labels: {app: gmv-audit}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [opentelemetry-instrument, uvicorn, "audit:app", --host, 0.0.0.0, --port, "8000"]
+          env:
+            - {name: OTEL_SERVICE_NAME, value: gmv-audit}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.monitoring:4318"}
+            - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf}
+            - {name: OTEL_METRIC_EXPORT_INTERVAL, value: "5000"}
+            - {name: OTEL_PYTHON_FASTAPI_EXCLUDED_URLS, value: healthz}
+            - {name: OTEL_PYTHON_LOG_CORRELATION, value: "true"}
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 256Mi}}
+          volumeMounts: [{name: kafka-user, mountPath: /users/gmv-audit}]
+      volumes: [{name: kafka-user, secret: {secretName: gmv-audit}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pager}
+spec: {selector: {app: pager}, ports: [{port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pager}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: pager}}
+  template:
+    metadata: {labels: {app: pager, role: watcher}}
+    spec:
+      affinity:        # 知らせの受け口と、見張る相手を、同じノードに置かない
+        podAffinity:     # 見張る側の三つは、一つのノードに集める。散らばると、受付の行き先がなくなる
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, namespaces: [shop, monitoring], labelSelector: {matchLabels: {role: watcher}}}
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, labelSelector: {matchLabels: {app: shop}}}
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [uvicorn, "pager:app", --host, 0.0.0.0, --port, "8000"]
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 3}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: buyer}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: buyer}}
+  template:
+    metadata: {labels: {app: buyer, role: watcher}}
+    spec:
+      affinity:        # 客は、受付と別の場所にいる
+        podAffinity:     # 見張る側の三つは、一つのノードに集める。散らばると、受付の行き先がなくなる
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, namespaces: [shop, monitoring], labelSelector: {matchLabels: {role: watcher}}}
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - {topologyKey: kubernetes.io/hostname, labelSelector: {matchLabels: {app: shop}}}
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: shiosai-shop:1
+          command: [python, -u, buy.py, "10000000", "2"]
+          env:
+            - {name: SHOP_URL, value: "http://shop:8000"}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {memory: 256Mi}}

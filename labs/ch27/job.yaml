@@ -1,0 +1,40 @@
+# 第27章：run.sh が、@SETTINGS@ と @SLEEP@ を置き換えて使う
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: view-history
+spec:
+  image: shiosai-stream:1
+  flinkVersion: v2_2
+  serviceAccount: flink
+  job:
+    jarURI: local:///opt/flink/usrlib/shiosai-stream.jar
+    entryClass: shiosai.stream.ViewHistoryJob
+    args: [/sql/job.sql, "@SLEEP@"]
+    parallelism: 1
+    upgradeMode: stateless
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "1"
+    execution.checkpointing.dir: s3://shiosai-flink/checkpoints
+    s3.endpoint: http://rustfs-svc.lakehouse:9000
+    s3.path.style.access: "true"
+    # @SETTINGS@
+  jobManager:
+    resource: {cpu: 0.5, memory: 1536m}
+  taskManager:
+    resource: {cpu: 2, memory: 1600m}
+  podTemplate:
+    spec:
+      containers:
+        - name: flink-main-container
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: access}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: rustfs-flink, key: secret}}
+          volumeMounts:
+            - {name: sql, mountPath: /sql}
+            - {name: kafka-user, mountPath: /users/flink}
+      volumes:
+        - {name: sql, configMap: {name: view-history-sql}}
+        - {name: kafka-user, secret: {secretName: flink}}

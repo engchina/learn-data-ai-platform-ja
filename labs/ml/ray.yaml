@@ -1,0 +1,54 @@
+# Ray のクラスター（第43章）。head が全体を見て、worker が計算する
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata: {name: shiosai-ray}
+spec:
+  rayVersion: "2.61.0"
+  authOptions: {mode: token}              # トークンのない人に、使わせない
+  headGroupSpec:
+    rayStartParams: {num-cpus: "0"}       # head では、計算をしない
+    template:
+      spec:
+        automountServiceAccountToken: false
+        volumes: &code [{name: code, configMap: {name: ml-code}}]
+        containers:
+          - name: head
+            image: shiosai-ml:1
+            volumeMounts: &mounts [{name: code, mountPath: /app}]
+            env: &env
+              - {name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000"}
+              - {name: RAY_USAGE_STATS_ENABLED, value: "0"}
+              - name: S3_ACCESS
+                valueFrom: {secretKeyRef: {name: rustfs-mlops, key: access}}
+              - name: S3_SECRET
+                valueFrom: {secretKeyRef: {name: rustfs-mlops, key: secret}}
+            ports:
+              - {name: gcs-server, containerPort: 6379}
+              - {name: dashboard, containerPort: 8265}
+            resources:
+              requests: {cpu: 500m, memory: 2Gi}
+              limits: {cpu: "1", memory: 3Gi}
+  workerGroupSpecs:
+    - groupName: cpu
+      replicas: 4
+      minReplicas: 4
+      maxReplicas: 4
+      rayStartParams: {}
+      template:
+        metadata: {labels: {app: ray-worker}}
+        spec:
+          automountServiceAccountToken: false
+          volumes: *code
+          topologySpreadConstraints:      # ノードに散らす
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: ScheduleAnyway
+              labelSelector: {matchLabels: {app: ray-worker}}
+          containers:
+            - name: worker
+              image: shiosai-ml:1
+              volumeMounts: *mounts
+              env: *env
+              resources:
+                requests: {cpu: "1", memory: 2Gi}
+                limits: {cpu: "1", memory: 2Gi}

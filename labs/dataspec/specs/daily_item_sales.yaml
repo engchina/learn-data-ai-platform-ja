@@ -1,0 +1,9 @@
+name: daily_item_sales
+owner: 分析
+description: 日ごとの商品の売上。送料と税は含まない
+source: orders
+where: ["status <> 'cancelled'"]
+partition: day
+columns:
+  day:        {key: day}
+  item_sales: {sum: item_amount}

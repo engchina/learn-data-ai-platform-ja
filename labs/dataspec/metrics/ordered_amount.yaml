@@ -1,0 +1,8 @@
+name: ordered_amount
+label: 注文の金額
+owner: 営業
+unit: 円
+description: 注文されたときの金額の合計。後で取り消されたものも含む
+source: orders
+value: {sum: total_amount}
+axes: [day]

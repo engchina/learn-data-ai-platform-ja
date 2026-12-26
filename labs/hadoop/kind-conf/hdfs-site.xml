@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- 第16章：Kubernetes の Pod から、shiosai-hdfs を使うための設定（使う側だけ） -->
+<configuration>
+  <property><name>dfs.nameservices</name><value>shiosai</value></property>
+  <property><name>dfs.ha.namenodes.shiosai</name><value>nn1,nn2</value></property>
+  <property><name>dfs.namenode.rpc-address.shiosai.nn1</name><value>nn1:8020</value></property>
+  <property><name>dfs.namenode.rpc-address.shiosai.nn2</name><value>nn2:8020</value></property>
+  <property>
+    <name>dfs.client.failover.proxy.provider.shiosai</name>
+    <value>org.apache.hadoop.hdfs.server.namenode.ha.ConfiguredFailoverProxyProvider</value>
+  </property>
+</configuration>

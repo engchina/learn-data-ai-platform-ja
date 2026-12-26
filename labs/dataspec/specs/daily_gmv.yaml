@@ -1,0 +1,12 @@
+name: daily_gmv
+owner: 経営企画
+description: 日と分類ごとの流通総額（商品・送料・税）
+source: orders
+join: {listings: listing_id}
+where: ["status <> 'cancelled'"]
+partition: day
+columns:
+  day:      {key: day}
+  category: {key: category}
+  orders:   {count: "*"}
+  gmv:      {sum: total_amount}
